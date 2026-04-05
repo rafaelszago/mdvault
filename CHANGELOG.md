@@ -1,3 +1,10 @@
+## [1.0.1](https://github.com/rafaelszago/markdown-vault/compare/v1.0.0...v1.0.1) (2026-04-05)
+
+
+### Bug Fixes
+
+* add missing icon to quick capture window ([ce9ac8c](https://github.com/rafaelszago/markdown-vault/commit/ce9ac8cbc2d4eed3b7a7432d149b66bfa03018b1))
+
 # 1.0.0 (2026-04-05)
 
 
