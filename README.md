@@ -1,0 +1,99 @@
+# Markdown Vault
+
+A beautiful, distraction-free desktop app for organizing, writing, and managing your markdown files. Built with Electron, React, and CodeMirror.
+
+## Features
+
+**Multi-vault file management** -- Add multiple folders as vaults and browse them in a unified file tree. Create, rename, move, and delete files and folders with drag-and-drop support, including importing `.md` files straight from Finder.
+
+**Editor & reader modes** -- Write in a CodeMirror-powered editor with syntax highlighting, then switch to a rendered preview with `Cmd+E`. Auto-saves as you type. Handles large files gracefully with read-only warnings for files over 1 MB.
+
+**Tagging system** -- Create color-coded tags, apply them to files, and filter the file tree instantly. Bulk-tag multiple files at once. Tags persist across sessions.
+
+**Global search** -- `Cmd+K` opens a fast, fuzzy search across all file names and contents, powered by Fuse.js. Recent searches are remembered.
+
+**Quick capture** -- `Cmd+N` opens a floating always-on-top window for jotting down quick notes. Detects markdown in your clipboard and pre-fills the content field.
+
+**Dashboard & analytics** -- See total files, word count, storage usage, files created this week/month, tag usage charts, and an activity heatmap.
+
+**Tabbed editing** -- Open multiple files in tabs. Reorder with drag-and-drop, navigate with `Cmd+Opt+Arrow`.
+
+**Export** -- Export any note as a styled PDF or copy rendered HTML to your clipboard.
+
+**Theming** -- Light, dark, and system-following themes with smooth transitions.
+
+## Keyboard Shortcuts
+
+| Shortcut | Action |
+|---|---|
+| `Cmd+K` | Global search |
+| `Cmd+N` | Quick capture |
+| `Cmd+E` | Toggle edit / read mode |
+| `Cmd+B` | Toggle sidebar |
+| `Cmd+,` | Settings |
+| `Cmd+W` | Close tab |
+| `Cmd+Opt+Arrow` | Navigate tabs |
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 18+
+- npm
+
+### Install
+
+```bash
+git clone https://github.com/rafaelszago/markdown-vault.git
+cd markdown-vault
+npm install
+```
+
+### Development
+
+```bash
+npm run dev
+```
+
+### Build
+
+```bash
+npm run build
+```
+
+### Package (macOS .dmg)
+
+```bash
+npm run package
+```
+
+The packaged app will be in `release/`.
+
+## Tech Stack
+
+- **Electron** -- Desktop shell with secure context isolation
+- **React 19** -- UI framework
+- **CodeMirror 6** -- Markdown editor with syntax highlighting
+- **Zustand** -- Lightweight state management
+- **Tailwind CSS 4** -- Styling
+- **Vite** -- Build tooling
+- **Fuse.js** -- Fuzzy search
+- **Chokidar** -- Real-time file system watching
+- **markdown-it** -- Markdown rendering
+- **highlight.js** -- Code block syntax highlighting
+- **Vitest** -- Testing
+
+## Project Structure
+
+```
+electron/          Electron main process, file system, IPC
+src/
+  components/      React components (editor, sidebar, dashboard, etc.)
+  stores/          Zustand stores (files, tags, UI state)
+  hooks/           Keyboard shortcuts, search indexing
+  styles/          Global CSS, markdown styles
+```
+
+## License
+
+MIT
