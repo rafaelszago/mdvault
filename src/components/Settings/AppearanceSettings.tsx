@@ -11,23 +11,25 @@ export function AppearanceSettings() {
 
   return (
     <div>
-      <h3 className="font-display text-lg font-semibold mb-4">Appearance</h3>
-      <div className="space-y-2">
+      <h3 className="font-display text-xl font-semibold mb-4">Theme</h3>
+      <div className="flex gap-3 mb-10">
         {(['light', 'dark', 'system'] as const).map((t) => (
           <button key={t} onClick={() => handleThemeChange(t)}
-            className={`w-full text-left px-3 py-2 text-sm rounded-md transition-colors ${
-              theme === t ? 'bg-[var(--accent)] text-white' : 'bg-[var(--sidebar-bg)] hover:opacity-80'
+            className={`px-6 py-3 text-sm font-medium rounded-lg border-2 transition-all ${
+              theme === t
+                ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+                : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]'
             }`}>{t.charAt(0).toUpperCase() + t.slice(1)}</button>
         ))}
       </div>
-      <h3 className="font-display text-lg font-semibold mt-8 mb-4">Keyboard Shortcuts</h3>
-      <div className="space-y-1 text-sm">
+      <h3 className="font-display text-xl font-semibold mb-4">Keyboard Shortcuts</h3>
+      <div className="space-y-0 text-sm">
         {[['Cmd+K', 'Global search'], ['Cmd+N', 'Quick capture'], ['Cmd+E', 'Toggle edit/read'],
           ['Cmd+B', 'Toggle sidebar'], ['Cmd+,', 'Settings'], ['Cmd+W', 'Close tab'],
           ['Cmd+Opt+Right', 'Next tab'], ['Cmd+Opt+Left', 'Previous tab']].map(([key, action]) => (
-          <div key={key} className="flex justify-between py-1.5 border-b border-[var(--border)]">
-            <span className="text-[var(--text-secondary)]">{action}</span>
-            <kbd className="font-mono text-xs bg-[var(--sidebar-bg)] px-2 py-0.5 rounded">{key}</kbd>
+          <div key={key} className="flex justify-between py-3 border-b border-[var(--border)]">
+            <span className="text-[var(--text-primary)]">{action}</span>
+            <kbd className="font-mono text-xs bg-[var(--surface)] border border-[var(--border)] px-2.5 py-1 rounded-md">{key}</kbd>
           </div>
         ))}
       </div>

@@ -4,12 +4,9 @@ import { QuickAccess } from './QuickAccess'
 import { SidebarNav } from './SidebarNav'
 import { ThemeToggle } from './ThemeToggle'
 import { FileTree } from '../FileTree/FileTree'
-import { Settings } from '../Settings/Settings'
-import { Dashboard } from '../Dashboard/Dashboard'
 
 export function Sidebar({ width }: { width: number }) {
   const setSidebarWidth = useUIStore((s) => s.setSidebarWidth)
-  const activeView = useUIStore((s) => s.activeView)
   const isDragging = useRef(false)
 
   const onMouseDown = useCallback(() => {
@@ -34,17 +31,11 @@ export function Sidebar({ width }: { width: number }) {
 
   return (
     <div className="relative h-full flex shrink-0" style={{ width }}>
-      <div className="flex-1 flex flex-col overflow-hidden bg-[var(--sidebar-bg)]">
+      <div className="flex-1 flex flex-col overflow-hidden bg-[var(--sidebar-bg)] border-r border-[var(--border)]">
         <SidebarNav />
         <div className="flex-1 overflow-y-auto">
-          {activeView === 'files' && (
-            <>
-              <QuickAccess />
-              <FileTree />
-            </>
-          )}
-          {activeView === 'dashboard' && <Dashboard />}
-          {activeView === 'settings' && <Settings />}
+          <QuickAccess />
+          <FileTree />
         </div>
         <ThemeToggle />
       </div>

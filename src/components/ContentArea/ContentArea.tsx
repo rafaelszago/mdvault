@@ -6,6 +6,8 @@ import { TabBar } from '../TabBar/TabBar'
 import { FileInfoBar } from '../FileInfoBar/FileInfoBar'
 import { MarkdownViewer } from '../MarkdownViewer/MarkdownViewer'
 import { Editor } from '../Editor/Editor'
+import { Dashboard } from '../Dashboard/Dashboard'
+import { Settings } from '../Settings/Settings'
 
 export function ContentArea() {
   const activeTabPath = useFileStore((s) => s.activeTabPath)
@@ -13,11 +15,29 @@ export function ContentArea() {
   const fileContents = useFileStore((s) => s.fileContents)
   const vaultPaths = useFileStore((s) => s.vaultPaths)
   const editMode = useUIStore((s) => s.editMode)
+  const activeView = useUIStore((s) => s.activeView)
   const content = activeTabPath ? fileContents.get(activeTabPath) ?? '' : ''
   const [dragOver, setDragOver] = useState(false)
 
   const file = activeTabPath ? files.get(activeTabPath) : null
   const isLargeFile = file && file.size > 1024 * 1024
+
+  // Dashboard and Settings render in the content area, not the sidebar
+  if (activeView === 'dashboard') {
+    return (
+      <div className="flex-1 overflow-y-auto bg-[var(--bg)]">
+        <Dashboard />
+      </div>
+    )
+  }
+
+  if (activeView === 'settings') {
+    return (
+      <div className="flex-1 overflow-y-auto bg-[var(--bg)]">
+        <Settings />
+      </div>
+    )
+  }
 
   return (
     <div className="flex-1 flex flex-col overflow-hidden bg-[var(--bg)] relative"

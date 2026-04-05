@@ -23,21 +23,21 @@ export function Dashboard() {
   }
 
   return (
-    <div className="p-4 overflow-y-auto">
-      <h2 className="font-display text-2xl font-bold mb-6">Dashboard</h2>
-      <div className="grid grid-cols-2 gap-3 mb-6">
+    <div className="p-8 max-w-3xl mx-auto">
+      <h2 className="font-display text-3xl font-bold mb-8">Dashboard</h2>
+      <div className="grid grid-cols-3 gap-4 mb-8">
         <StatCard label="Total Files" value={totalFiles} />
         <StatCard label="This Week" value={thisWeek} />
         <StatCard label="This Month" value={thisMonth} />
         <StatCard label="Storage" value={formatFileSize(totalSize)} />
         <StatCard label="Total Words" value={totalWords.toLocaleString()} />
       </div>
-      <div className="mb-6">
-        <h3 className="font-display text-lg font-semibold mb-3">Tag Usage</h3>
+      <div className="mb-8">
+        <h3 className="font-display text-xl font-semibold mb-4">Tag Usage</h3>
         <TagChart />
       </div>
       <div>
-        <h3 className="font-display text-lg font-semibold mb-3">Activity</h3>
+        <h3 className="font-display text-xl font-semibold mb-4">Activity</h3>
         <Heatmap />
       </div>
     </div>
