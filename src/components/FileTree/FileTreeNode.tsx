@@ -18,14 +18,30 @@ export function FileTreeNode({ entry, depth }: Props) {
   const isActive = activeTabPath === entry.path
   const entryTags = (fileTags[entry.path] ?? []).map((id) => tags[id]).filter(Boolean)
 
+  const leftPad = depth * 14 + 12
+
   if (entry.isDirectory) {
     return (
       <div>
-        <button onClick={() => setExpanded(!expanded)}
-          className="w-full flex items-center gap-1 px-2 py-1 text-sm hover:bg-[var(--border)] transition-colors"
-          style={{ paddingLeft: depth * 12 + 8 }}>
-          <span className="text-xs transition-transform" style={{ transform: expanded ? 'rotate(90deg)' : 'rotate(0deg)' }}>&#9654;</span>
-          <span className="truncate font-medium">{entry.name}</span>
+        <button
+          onClick={() => setExpanded(!expanded)}
+          className="w-full flex items-center gap-1.5 text-[13px] transition-all duration-150"
+          style={{
+            paddingLeft: leftPad,
+            paddingTop: 4,
+            paddingBottom: 4,
+            paddingRight: 8,
+            color: 'var(--text-secondary)',
+            fontWeight: 600,
+          }}
+          onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--surface-hover)' }}
+          onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent' }}
+        >
+          <span
+            className="inline-block transition-transform duration-150"
+            style={{ transform: expanded ? 'rotate(90deg)' : 'rotate(0deg)', fontSize: '8px' }}
+          >&#9654;</span>
+          <span className="truncate">{entry.name}</span>
         </button>
         {expanded && entry.children?.map((child) => <FileTreeNode key={child.path} entry={child} depth={depth + 1} />)}
       </div>
@@ -34,17 +50,44 @@ export function FileTreeNode({ entry, depth }: Props) {
 
   return (
     <>
-      <button onClick={() => openFile(entry.path)}
+      <button
+        onClick={() => openFile(entry.path)}
         onContextMenu={(e) => { e.preventDefault(); setContextMenu({ x: e.clientX, y: e.clientY }) }}
-        className={`w-full flex items-center gap-1.5 px-2 py-1 text-sm transition-colors ${
-          isActive ? 'bg-[var(--surface)] border-l-[3px] border-l-[var(--accent)]' : 'hover:bg-[var(--border)]'
-        }`}
-        style={{ paddingLeft: depth * 12 + (isActive ? 5 : 8) }}
-        title={entry.preview}>
+        className="w-full flex items-center gap-1.5 text-[13px] transition-all duration-150"
+        style={{
+          paddingLeft: isActive ? leftPad - 3 : leftPad,
+          paddingTop: 5,
+          paddingBottom: 5,
+          paddingRight: 10,
+          color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
+          background: isActive ? 'var(--accent-glow)' : 'transparent',
+          borderLeft: isActive ? '3px solid var(--accent)' : '3px solid transparent',
+          fontWeight: isActive ? 500 : 400,
+        }}
+        onMouseEnter={(e) => {
+          if (!isActive) {
+            e.currentTarget.style.background = 'var(--surface-hover)'
+            e.currentTarget.style.color = 'var(--text-primary)'
+          }
+        }}
+        onMouseLeave={(e) => {
+          if (!isActive) {
+            e.currentTarget.style.background = 'transparent'
+            e.currentTarget.style.color = 'var(--text-secondary)'
+          }
+        }}
+        title={entry.preview}
+      >
         <span className="truncate">{entry.name.replace(/\.md$/, '')}</span>
         {entryTags.length > 0 && (
-          <span className="flex gap-0.5 shrink-0">
-            {entryTags.map((tag) => <span key={tag.id} className="w-2 h-2 rounded-full" style={{ backgroundColor: tag.color }} />)}
+          <span className="flex gap-1 shrink-0 ml-auto">
+            {entryTags.map((tag) => (
+              <span
+                key={tag.id}
+                className="rounded-full"
+                style={{ width: 7, height: 7, backgroundColor: tag.color, boxShadow: `0 0 4px ${tag.color}40` }}
+              />
+            ))}
           </span>
         )}
       </button>
@@ -55,10 +98,7 @@ export function FileTreeNode({ entry, depth }: Props) {
           onClose={() => setContextMenu(null)}
           items={[
             { label: 'Open', onClick: () => openFile(entry.path) },
-            {
-              label: favorites.has(entry.path) ? 'Remove from Favorites' : 'Add to Favorites',
-              onClick: () => toggleFavorite(entry.path),
-            },
+            { label: favorites.has(entry.path) ? 'Unfavorite' : 'Favorite', onClick: () => toggleFavorite(entry.path) },
             { label: 'Reveal in Finder', onClick: () => window.api.showItemInFolder(entry.path) },
             { label: 'Move to Trash', onClick: () => window.api.trashFile(entry.path), danger: true },
           ]}

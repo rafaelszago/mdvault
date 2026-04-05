@@ -54,16 +54,33 @@ export function FileTree() {
 
   if (vaultPaths.length === 0) {
     return (
-      <div className="p-4 text-center">
-        <p className="text-sm text-[var(--text-secondary)] mb-3">No vault folders added yet</p>
-        <button onClick={async () => {
-          const path = await window.api.selectFolder()
-          if (path) {
-            await useFileStore.getState().addVault(path)
-            const settings = await window.api.getSettings()
-            await window.api.saveSettings({ ...settings, vaultPaths: [...settings.vaultPaths, path] })
-          }
-        }} className="px-3 py-1.5 text-sm bg-[var(--accent)] text-white rounded-md hover:opacity-90 transition-opacity">
+      <div style={{ padding: '24px 16px', textAlign: 'center' }}>
+        <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 14, lineHeight: 1.5 }}>
+          Add a folder to start browsing your markdown files.
+        </p>
+        <button
+          onClick={async () => {
+            const path = await window.api.selectFolder()
+            if (path) {
+              await useFileStore.getState().addVault(path)
+              const settings = await window.api.getSettings()
+              await window.api.saveSettings({ ...settings, vaultPaths: [...settings.vaultPaths, path] })
+            }
+          }}
+          className="transition-all duration-150"
+          style={{
+            padding: '8px 16px',
+            fontSize: 12,
+            fontWeight: 600,
+            color: '#fff',
+            background: 'var(--accent)',
+            borderRadius: 7,
+            border: 'none',
+            cursor: 'pointer',
+          }}
+          onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-1px)'; e.currentTarget.style.boxShadow = '0 4px 12px var(--accent-glow)' }}
+          onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = 'none' }}
+        >
           Add Vault Folder
         </button>
       </div>
@@ -72,16 +89,32 @@ export function FileTree() {
 
   return (
     <div>
-      <div className="flex items-center gap-1 px-3 py-1.5 border-b border-[var(--border)]">
-        <select value={sortBy} onChange={(e) => setSort(e.target.value as SortField, sortDirection)}
-          className="text-xs bg-transparent text-[var(--text-secondary)] outline-none cursor-pointer">
+      <div className="flex items-center gap-1.5" style={{ padding: '6px 12px', borderBottom: '1px solid var(--border)' }}>
+        <select
+          value={sortBy}
+          onChange={(e) => setSort(e.target.value as SortField, sortDirection)}
+          style={{
+            fontSize: 10,
+            fontFamily: '"JetBrains Mono", monospace',
+            fontWeight: 600,
+            letterSpacing: '0.05em',
+            textTransform: 'uppercase',
+            color: 'var(--text-secondary)',
+            background: 'transparent',
+            border: 'none',
+            outline: 'none',
+            cursor: 'pointer',
+          }}
+        >
           <option value="name">Name</option>
           <option value="modified">Modified</option>
           <option value="created">Created</option>
           <option value="size">Size</option>
         </select>
-        <button onClick={() => setSort(sortBy, sortDirection === 'asc' ? 'desc' : 'asc')}
-          className="text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
+        <button
+          onClick={() => setSort(sortBy, sortDirection === 'asc' ? 'desc' : 'asc')}
+          style={{ fontSize: 11, color: 'var(--text-secondary)', lineHeight: 1 }}
+        >
           {sortDirection === 'asc' ? '\u2191' : '\u2193'}
         </button>
       </div>

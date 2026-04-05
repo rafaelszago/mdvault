@@ -22,10 +22,9 @@ export function ContentArea() {
   const file = activeTabPath ? files.get(activeTabPath) : null
   const isLargeFile = file && file.size > 1024 * 1024
 
-  // Dashboard and Settings render in the content area, not the sidebar
   if (activeView === 'dashboard') {
     return (
-      <div className="flex-1 overflow-y-auto bg-[var(--bg)]">
+      <div className="flex-1 overflow-y-auto" style={{ background: 'var(--bg)' }}>
         <Dashboard />
       </div>
     )
@@ -33,14 +32,16 @@ export function ContentArea() {
 
   if (activeView === 'settings') {
     return (
-      <div className="flex-1 overflow-y-auto bg-[var(--bg)]">
+      <div className="flex-1 overflow-y-auto" style={{ background: 'var(--bg)' }}>
         <Settings />
       </div>
     )
   }
 
   return (
-    <div className="flex-1 flex flex-col overflow-hidden bg-[var(--bg)] relative"
+    <div
+      className="flex-1 flex flex-col overflow-hidden relative"
+      style={{ background: 'var(--bg)' }}
       onDragOver={(e) => { e.preventDefault(); setDragOver(true) }}
       onDragLeave={() => setDragOver(false)}
       onDrop={async (e) => {
@@ -51,31 +52,103 @@ export function ContentArea() {
         for (const droppedFile of droppedFiles) {
           if (droppedFile.name.endsWith('.md')) await window.api.copyFileToVault((droppedFile as any).path, vaultPaths[0])
         }
-      }}>
+      }}
+    >
       <TabBar />
       <FileInfoBar />
       {activeTabPath ? (
         <div className="flex-1 overflow-y-auto">
           {isLargeFile && editMode ? (
-            <div className="flex items-center justify-center p-8">
-              <div className="text-center">
-                <p className="text-sm text-[var(--text-secondary)] mb-2">This file is large ({formatFileSize(file.size)}) and may be slow to edit.</p>
-                <p className="text-xs text-[var(--text-secondary)]">Switch to Reading mode to view without performance issues.</p>
+            <div className="flex items-center justify-center p-12">
+              <div className="text-center" style={{ maxWidth: 340 }}>
+                <div style={{ fontSize: 48, marginBottom: 16, opacity: 0.3 }}>&#9888;</div>
+                <p className="text-sm mb-1" style={{ color: 'var(--text-primary)' }}>Large file ({formatFileSize(file.size)})</p>
+                <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>Switch to reading mode for better performance.</p>
               </div>
             </div>
           ) : editMode ? <Editor content={content} filePath={activeTabPath} /> : <MarkdownViewer content={content} />}
         </div>
       ) : (
         <div className="flex-1 flex items-center justify-center">
-          <div className="text-center">
-            <h2 className="font-display text-2xl text-[var(--text-secondary)] mb-2">Welcome to Markdown Vault</h2>
-            <p className="text-sm text-[var(--text-secondary)]">Open a file from the sidebar or add a vault folder to get started</p>
+          <div className="text-center" style={{ maxWidth: 400 }}>
+            <div
+              style={{
+                width: 64,
+                height: 64,
+                borderRadius: 16,
+                background: 'var(--accent-glow)',
+                border: '1px solid var(--border)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: 28,
+                margin: '0 auto 24px',
+              }}
+            >
+              &#128218;
+            </div>
+            <h2 className="font-display text-2xl font-bold mb-3" style={{ color: 'var(--text-primary)' }}>
+              Welcome to Markdown Vault
+            </h2>
+            <p className="text-sm mb-6" style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+              Your personal knowledge base for markdown files. Add a vault folder to start organizing your documents.
+            </p>
+            <div className="flex gap-3 justify-center">
+              <button
+                onClick={async () => {
+                  const path = await window.api.selectFolder()
+                  if (path) {
+                    await useFileStore.getState().addVault(path)
+                    const settings = await window.api.getSettings()
+                    await window.api.saveSettings({ ...settings, vaultPaths: [...settings.vaultPaths, path] })
+                  }
+                }}
+                className="transition-all duration-150"
+                style={{
+                  padding: '10px 20px',
+                  fontSize: 13,
+                  fontWeight: 600,
+                  color: '#fff',
+                  background: 'var(--accent)',
+                  borderRadius: 8,
+                  border: 'none',
+                  cursor: 'pointer',
+                }}
+                onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-1px)'; e.currentTarget.style.boxShadow = '0 4px 14px var(--accent-glow)' }}
+                onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = 'none' }}
+              >
+                Add Vault Folder
+              </button>
+              <span
+                className="flex items-center gap-1.5"
+                style={{ fontSize: 12, color: 'var(--text-secondary)', fontFamily: '"JetBrains Mono", monospace' }}
+              >
+                or press <kbd style={{
+                  padding: '2px 6px',
+                  background: 'var(--surface)',
+                  border: '1px solid var(--border)',
+                  borderRadius: 4,
+                  fontSize: 11,
+                }}>&#8984;K</kbd> to search
+              </span>
+            </div>
           </div>
         </div>
       )}
       {dragOver && (
-        <div className="absolute inset-0 z-40 bg-[var(--accent)]/10 border-2 border-dashed border-[var(--accent)] rounded-lg flex items-center justify-center">
-          <p className="text-lg font-medium text-[var(--accent)]">Drop .md files here</p>
+        <div
+          className="absolute inset-0 z-40 flex items-center justify-center"
+          style={{
+            background: 'var(--accent-glow)',
+            border: '2px dashed var(--accent)',
+            borderRadius: 12,
+            backdropFilter: 'blur(4px)',
+          }}
+        >
+          <div className="text-center">
+            <div style={{ fontSize: 48, marginBottom: 12 }}>&#128196;</div>
+            <p className="text-lg font-semibold" style={{ color: 'var(--accent)' }}>Drop .md files here</p>
+          </div>
         </div>
       )}
     </div>

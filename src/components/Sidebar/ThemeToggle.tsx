@@ -8,12 +8,30 @@ export function ThemeToggle() {
     setTheme(next)
     window.api.getSettings().then((s) => { window.api.saveSettings({ ...s, theme: next }) })
   }
-  const icon = theme === 'dark' ? '\u{1F319}' : theme === 'light' ? '\u2600\uFE0F' : '\u{1F4BB}'
-  const label = theme === 'dark' ? 'Dark' : theme === 'light' ? 'Light' : 'System'
+
   return (
-    <button onClick={cycle}
-      className="flex items-center gap-2 px-3 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] border-t border-[var(--border)] transition-colors">
-      <span>{icon}</span><span>{label}</span>
+    <button
+      onClick={cycle}
+      className="flex items-center gap-2 w-full transition-all duration-150"
+      style={{
+        padding: '10px 14px',
+        fontSize: '11px',
+        fontFamily: '"JetBrains Mono", monospace',
+        color: 'var(--text-secondary)',
+        borderTop: '1px solid var(--border)',
+        letterSpacing: '0.05em',
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.color = 'var(--text-primary)'
+        e.currentTarget.style.background = 'var(--surface-hover)'
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.color = 'var(--text-secondary)'
+        e.currentTarget.style.background = 'transparent'
+      }}
+    >
+      <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--accent)', display: 'inline-block' }} />
+      <span>{theme === 'dark' ? 'Dark' : theme === 'light' ? 'Light' : 'System'}</span>
     </button>
   )
 }
