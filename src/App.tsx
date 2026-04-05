@@ -1,9 +1,11 @@
 import { useEffect } from 'react'
 import { MainLayout } from './components/Layout/MainLayout'
+import { SearchModal } from './components/SearchModal/SearchModal'
 import { useFileStore } from './stores/fileStore'
 import { useTagStore } from './stores/tagStore'
 import { useUIStore } from './stores/uiStore'
 import { useKeyboard } from './hooks/useKeyboard'
+import { useSearchIndexer } from './hooks/useSearch'
 
 export default function App() {
   const theme = useUIStore((s) => s.theme)
@@ -46,11 +48,17 @@ export default function App() {
   }, [theme])
 
   useKeyboard()
+  useSearchIndexer()
 
   const isQuickCapture = window.location.hash === '#/quick-capture'
   if (isQuickCapture) {
     return <div className="p-4">Quick Capture (coming soon)</div>
   }
 
-  return <MainLayout />
+  return (
+    <>
+      <SearchModal />
+      <MainLayout />
+    </>
+  )
 }
