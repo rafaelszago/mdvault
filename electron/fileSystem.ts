@@ -1,0 +1,141 @@
+import { promises as fs } from 'fs'
+import path from 'path'
+import { shell } from 'electron'
+import { watch, type FSWatcher } from 'chokidar'
+import type { FileEntry, FileEvent } from '../src/types/index.js'
+
+const watchers = new Map<string, FSWatcher>()
+let fileEventCallback: ((event: FileEvent) => void) | null = null
+
+export function setFileEventCallback(cb: (event: FileEvent) => void): void {
+  fileEventCallback = cb
+}
+
+async function buildFileEntry(filePath: string): Promise<FileEntry> {
+  const stat = await fs.stat(filePath)
+  let preview = ''
+  if (!stat.isDirectory()) {
+    const content = await fs.readFile(filePath, 'utf-8')
+    preview = content.slice(0, 200)
+  }
+  return {
+    path: filePath,
+    name: path.basename(filePath),
+    size: stat.size,
+    created: stat.birthtimeMs,
+    modified: stat.mtimeMs,
+    preview,
+    isDirectory: stat.isDirectory(),
+  }
+}
+
+export async function scanVault(vaultPath: string): Promise<FileEntry[]> {
+  const entries: FileEntry[] = []
+
+  async function scan(dirPath: string): Promise<FileEntry> {
+    const dirEntry = await buildFileEntry(dirPath)
+    const items = await fs.readdir(dirPath, { withFileTypes: true })
+    const children: FileEntry[] = []
+
+    for (const item of items) {
+      if (item.name.startsWith('.')) continue
+      const fullPath = path.join(dirPath, item.name)
+
+      if (item.isDirectory()) {
+        const childDir = await scan(fullPath)
+        if (childDir.children && childDir.children.length > 0) {
+          children.push(childDir)
+        }
+      } else if (item.name.endsWith('.md')) {
+        const fileEntry = await buildFileEntry(fullPath)
+        children.push(fileEntry)
+        entries.push(fileEntry)
+      }
+    }
+
+    dirEntry.children = children.sort((a, b) => {
+      if (a.isDirectory && !b.isDirectory) return -1
+      if (!a.isDirectory && b.isDirectory) return 1
+      return a.name.localeCompare(b.name)
+    })
+    return dirEntry
+  }
+
+  const rootEntry = await scan(vaultPath)
+  return [rootEntry]
+}
+
+export async function readFile(filePath: string): Promise<string> {
+  return fs.readFile(filePath, 'utf-8')
+}
+
+export async function writeFile(filePath: string, content: string): Promise<void> {
+  await fs.writeFile(filePath, content, 'utf-8')
+}
+
+export async function renameFile(oldPath: string, newPath: string): Promise<void> {
+  await fs.rename(oldPath, newPath)
+}
+
+export async function createFile(folder: string, name: string, content: string): Promise<string> {
+  const filePath = path.join(folder, name.endsWith('.md') ? name : `${name}.md`)
+  await fs.writeFile(filePath, content, 'utf-8')
+  return filePath
+}
+
+export async function copyFileToVault(source: string, destFolder: string): Promise<string> {
+  const name = path.basename(source)
+  const dest = path.join(destFolder, name)
+  await fs.copyFile(source, dest)
+  return dest
+}
+
+export async function trashFile(filePath: string): Promise<void> {
+  await shell.trashItem(filePath)
+}
+
+export function showItemInFolder(filePath: string): void {
+  shell.showItemInFolder(filePath)
+}
+
+export function watchVault(vaultPath: string): void {
+  if (watchers.has(vaultPath)) return
+
+  const watcher = watch(vaultPath, {
+    ignored: /(^|[\/\\])\./,
+    persistent: true,
+    ignoreInitial: true,
+    awaitWriteFinish: { stabilityThreshold: 300 },
+  })
+
+  watcher.on('add', async (filePath) => {
+    if (!filePath.endsWith('.md')) return
+    try {
+      const entry = await buildFileEntry(filePath)
+      fileEventCallback?.({ type: 'added', path: filePath, entry })
+    } catch { /* file may have been removed already */ }
+  })
+
+  watcher.on('change', async (filePath) => {
+    if (!filePath.endsWith('.md')) return
+    try {
+      const entry = await buildFileEntry(filePath)
+      fileEventCallback?.({ type: 'changed', path: filePath, entry })
+    } catch { /* ignore */ }
+  })
+
+  watcher.on('unlink', (filePath) => {
+    if (!filePath.endsWith('.md')) return
+    fileEventCallback?.({ type: 'removed', path: filePath })
+  })
+
+  watchers.set(vaultPath, watcher)
+}
+
+export function unwatchVault(vaultPath: string): void {
+  const watcher = watchers.get(vaultPath)
+  if (watcher) {
+    watcher.close()
+    watchers.delete(vaultPath)
+  }
+}
