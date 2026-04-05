@@ -62,11 +62,11 @@ function CreateDropdown({ onNewFile, onNewFolder, onClose }: { onNewFile: () => 
         right: 0,
         top: '100%',
         marginTop: 4,
-        minWidth: 160,
-        background: 'var(--surface)',
+        minWidth: 140,
+        background: 'var(--sidebar-bg)',
         border: '1px solid var(--border)',
-        borderRadius: 10,
-        boxShadow: 'var(--shadow-lg)',
+        borderRadius: 8,
+        boxShadow: '0 8px 30px rgba(0,0,0,0.5), 0 2px 8px rgba(0,0,0,0.3)',
       }}
     >
       {items.map((item) => (
@@ -78,6 +78,7 @@ function CreateDropdown({ onNewFile, onNewFolder, onClose }: { onNewFile: () => 
             padding: '7px 14px',
             fontSize: '13px',
             color: 'var(--text-primary)',
+            borderRadius: 4,
           }}
           onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--surface-hover)' }}
           onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent' }}
@@ -201,7 +202,7 @@ export function FileTree() {
 
   return (
     <div>
-      <div className="flex items-center gap-1.5" style={{ padding: '6px 12px', borderBottom: '1px solid var(--border)' }}>
+      <div className="relative flex items-center gap-1.5" style={{ padding: '6px 12px', borderBottom: '1px solid var(--border)' }}>
         <select
           value={sortBy}
           onChange={(e) => setSort(e.target.value as SortField, sortDirection)}
@@ -229,7 +230,7 @@ export function FileTree() {
         >
           {sortDirection === 'asc' ? '\u2191' : '\u2193'}
         </button>
-        <div className="ml-auto relative">
+        <div className="ml-auto">
           <button
             onClick={() => setShowCreateDropdown(!showCreateDropdown)}
             title="New..."
@@ -245,14 +246,14 @@ export function FileTree() {
           >
             +
           </button>
-          {showCreateDropdown && (
-            <CreateDropdown
-              onNewFile={() => { setCreatingRootFile(true); setShowCreateDropdown(false) }}
-              onNewFolder={() => { setCreatingRootFolder(true); setShowCreateDropdown(false) }}
-              onClose={() => setShowCreateDropdown(false)}
-            />
-          )}
         </div>
+        {showCreateDropdown && (
+          <CreateDropdown
+            onNewFile={() => { setCreatingRootFile(true); setShowCreateDropdown(false) }}
+            onNewFolder={() => { setCreatingRootFolder(true); setShowCreateDropdown(false) }}
+            onClose={() => setShowCreateDropdown(false)}
+          />
+        )}
       </div>
       <div
         className="py-1"
