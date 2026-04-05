@@ -54,21 +54,24 @@ Same steps as CI `test` job. Acts as a gate — downstream jobs depend on this p
    - Generates `CHANGELOG.md`
    - Creates git tag (e.g., `v1.1.0`)
    - Creates GitHub Release
-   - Outputs new version for downstream jobs
-5. If no releasable commits, workflow stops here
+5. Capture outputs via job outputs:
+   - `new_release_published` (true/false) — used by `build-mac` as a condition (`if: needs.release.outputs.new_release_published == 'true'`)
+   - `new_release_version` — the version string (e.g., `1.1.0`)
+   - `new_release_git_tag` — the tag (e.g., `v1.1.0`)
+6. If no releasable commits, `new_release_published` is false and `build-mac` is skipped
 
 ### Job 3: `build-mac` (macos-latest, needs `release`, conditional on version published)
 
 **Matrix strategy:** `arch: [x64, arm64]`
 
-1. Checkout the tagged commit
+1. Checkout the tagged commit using `ref: needs.release.outputs.new_release_git_tag`
 2. Setup Node.js
 3. `npm ci`
 4. `npm run build`
 5. `electron-builder --mac --${matrix.arch}`
    - Produces `Markdown Vault-<version>-<arch>.dmg`
 6. Code sign and notarize via electron-builder environment variables
-7. Upload DMGs to the GitHub Release
+7. Upload DMGs to the GitHub Release using `gh release upload` with the tag from `needs.release.outputs.new_release_git_tag`
 
 ## Code Signing & Notarization
 
