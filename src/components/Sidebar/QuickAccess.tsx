@@ -2,13 +2,12 @@ import { useFileStore } from '@/stores/fileStore'
 import { useTagStore } from '@/stores/tagStore'
 import { useState } from 'react'
 
-type Section = 'favorites' | 'recentlyOpened' | 'recentlyAdded'
+type Section = 'favorites' | 'recentlyOpened'
 
 export function QuickAccess() {
-  const [expanded, setExpanded] = useState<Record<Section, boolean>>({ favorites: true, recentlyOpened: true, recentlyAdded: false })
+  const [expanded, setExpanded] = useState<Record<Section, boolean>>({ favorites: false, recentlyOpened: false })
   const favorites = useTagStore((s) => s.favorites)
   const recentlyOpened = useFileStore((s) => s.recentlyOpened)
-  const recentlyAdded = useFileStore((s) => s.recentlyAdded)
   const files = useFileStore((s) => s.files)
   const openFile = useFileStore((s) => s.openFile)
 
@@ -50,13 +49,12 @@ export function QuickAccess() {
     switch (section) {
       case 'favorites': return 'Favorites'
       case 'recentlyOpened': return 'Recent'
-      case 'recentlyAdded': return 'New'
     }
   }
 
   return (
     <div style={{ borderBottom: '1px solid var(--border)' }}>
-      {(['favorites', 'recentlyOpened', 'recentlyAdded'] as Section[]).map((section) => (
+      {(['favorites', 'recentlyOpened'] as Section[]).map((section) => (
         <div key={section}>
           <button
             onClick={() => toggle(section)}
@@ -88,7 +86,6 @@ export function QuickAccess() {
             <div className="pb-1.5">
               {section === 'favorites' && renderFileList(favorites)}
               {section === 'recentlyOpened' && renderFileList(recentlyOpened)}
-              {section === 'recentlyAdded' && renderFileList(recentlyAdded)}
             </div>
           )}
         </div>

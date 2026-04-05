@@ -8,6 +8,8 @@ export interface ElectronAPI {
   createFile(folder: string, name: string, content: string): Promise<string>
   copyFileToVault(source: string, destFolder: string): Promise<string>
   trashFile(path: string): Promise<void>
+  createFolder(folderPath: string): Promise<void>
+  moveItem(sourcePath: string, destFolder: string): Promise<string>
 
   selectFolder(): Promise<string | null>
   selectSavePath(defaultName: string): Promise<string | null>
@@ -33,6 +35,8 @@ export interface ElectronAPI {
   showItemInFolder(path: string): void
 
   openQuickCapture(): void
+
+  getPathForFile(file: File): string
 }
 
 declare global {

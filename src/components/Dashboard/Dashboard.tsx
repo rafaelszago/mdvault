@@ -31,7 +31,7 @@ export function Dashboard() {
         letterSpacing: '-0.02em',
       }}>Dashboard</h2>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, marginBottom: 40 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20, marginBottom: 40 }}>
         <StatCard label="Total Files" value={totalFiles} />
         <StatCard label="This Week" value={thisWeek} />
         <StatCard label="This Month" value={thisMonth} />

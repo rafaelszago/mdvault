@@ -11,8 +11,21 @@ import { useSearchIndexer } from './hooks/useSearch'
 export default function App() {
   const theme = useUIStore((s) => s.theme)
 
+  // Prevent Electron's default file-drop navigation behavior.
+  // Without this, dropping a file from Finder navigates the entire window.
+  useEffect(() => {
+    const prevent = (e: Event) => e.preventDefault()
+    document.addEventListener('dragover', prevent)
+    document.addEventListener('drop', prevent)
+    return () => {
+      document.removeEventListener('dragover', prevent)
+      document.removeEventListener('drop', prevent)
+    }
+  }, [])
+
   useEffect(() => {
     async function hydrate() {
+      if (!window.api) return
       const settings = await window.api.getSettings()
       const tagData = await window.api.getTags()
       const favorites = await window.api.getFavorites()

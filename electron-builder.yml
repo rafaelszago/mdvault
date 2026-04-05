@@ -6,6 +6,6 @@ mac:
   target:
     - dmg
   category: public.app-category.productivity
-  icon: build/icon.icns
+  icon: build/icons/mac/icon.icns
 dmg:
   artifactName: "${productName}-${version}.${ext}"

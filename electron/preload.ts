@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer } from 'electron'
+import { contextBridge, ipcRenderer, webUtils } from 'electron'
 
 contextBridge.exposeInMainWorld('api', {
   // File operations
@@ -9,6 +9,8 @@ contextBridge.exposeInMainWorld('api', {
   createFile: (folder: string, name: string, content: string) => ipcRenderer.invoke('create-file', folder, name, content),
   copyFileToVault: (source: string, dest: string) => ipcRenderer.invoke('copy-file-to-vault', source, dest),
   trashFile: (path: string) => ipcRenderer.invoke('trash-file', path),
+  createFolder: (folderPath: string) => ipcRenderer.invoke('create-folder', folderPath),
+  moveItem: (sourcePath: string, destFolder: string) => ipcRenderer.invoke('move-item', sourcePath, destFolder),
 
   // Dialogs
   selectFolder: () => ipcRenderer.invoke('select-folder'),
@@ -45,4 +47,7 @@ contextBridge.exposeInMainWorld('api', {
 
   // Quick capture
   openQuickCapture: () => ipcRenderer.send('open-quick-capture'),
+
+  // File utilities
+  getPathForFile: (file: File) => webUtils.getPathForFile(file),
 })

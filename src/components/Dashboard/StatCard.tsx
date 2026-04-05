@@ -2,8 +2,9 @@ interface Props { label: string; value: string | number }
 export function StatCard({ label, value }: Props) {
   return (
     <div
-      className="rounded-xl p-5 transition-all duration-200"
+      className="rounded-xl transition-all duration-200"
       style={{
+        padding: '24px 28px',
         background: 'var(--surface)',
         border: '1px solid var(--border)',
         boxShadow: 'var(--shadow-sm)',
@@ -27,7 +28,7 @@ export function StatCard({ label, value }: Props) {
           letterSpacing: '0.1em',
           textTransform: 'uppercase',
           color: 'var(--text-secondary)',
-          marginBottom: 8,
+          marginBottom: 12,
         }}
       >
         {label}

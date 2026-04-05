@@ -43,9 +43,7 @@ export async function scanVault(vaultPath: string): Promise<FileEntry[]> {
 
       if (item.isDirectory()) {
         const childDir = await scan(fullPath)
-        if (childDir.children && childDir.children.length > 0) {
-          children.push(childDir)
-        }
+        children.push(childDir)
       } else if (item.name.endsWith('.md')) {
         const fileEntry = await buildFileEntry(fullPath)
         children.push(fileEntry)
@@ -90,6 +88,28 @@ export async function copyFileToVault(source: string, destFolder: string): Promi
   return dest
 }
 
+export async function createFolder(folderPath: string): Promise<void> {
+  await fs.mkdir(folderPath, { recursive: true })
+}
+
+export async function moveItem(sourcePath: string, destFolder: string): Promise<string> {
+  const name = path.basename(sourcePath)
+  const destPath = path.join(destFolder, name)
+  // Check if destination already exists
+  try {
+    await fs.access(destPath)
+    throw new Error(`An item named "${name}" already exists in the destination folder`)
+  } catch (err: unknown) {
+    if (err instanceof Error && 'code' in err && (err as NodeJS.ErrnoException).code === 'ENOENT') {
+      // Destination doesn't exist — safe to move
+    } else {
+      throw err
+    }
+  }
+  await fs.rename(sourcePath, destPath)
+  return destPath
+}
+
 export async function trashFile(filePath: string): Promise<void> {
   await shell.trashItem(filePath)
 }
@@ -116,6 +136,15 @@ export function watchVault(vaultPath: string): void {
     } catch { /* file may have been removed already */ }
   })
 
+  watcher.on('addDir', async (dirPath) => {
+    if (dirPath === vaultPath) return
+    try {
+      const entry = await buildFileEntry(dirPath)
+      entry.children = []
+      fileEventCallback?.({ type: 'added', path: dirPath, entry })
+    } catch { /* ignore */ }
+  })
+
   watcher.on('change', async (filePath) => {
     if (!filePath.endsWith('.md')) return
     try {
@@ -127,6 +156,10 @@ export function watchVault(vaultPath: string): void {
   watcher.on('unlink', (filePath) => {
     if (!filePath.endsWith('.md')) return
     fileEventCallback?.({ type: 'removed', path: filePath })
+  })
+
+  watcher.on('unlinkDir', (dirPath) => {
+    fileEventCallback?.({ type: 'removed', path: dirPath })
   })
 
   watchers.set(vaultPath, watcher)

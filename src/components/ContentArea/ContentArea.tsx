@@ -73,27 +73,28 @@ export function ContentArea() {
           <div className="text-center" style={{ maxWidth: 400 }}>
             <div
               style={{
-                width: 64,
-                height: 64,
-                borderRadius: 16,
+                width: 72,
+                height: 72,
+                borderRadius: 18,
                 background: 'var(--accent-glow)',
                 border: '1px solid var(--border)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: 28,
-                margin: '0 auto 24px',
+                fontSize: 32,
+                margin: '0 auto 40px',
               }}
             >
               &#128218;
             </div>
-            <h2 className="font-display text-2xl font-bold mb-3" style={{ color: 'var(--text-primary)' }}>
+            <h2 className="font-display text-2xl font-bold" style={{ color: 'var(--text-primary)', marginBottom: 16 }}>
               Welcome to Markdown Vault
             </h2>
-            <p className="text-sm mb-6" style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-              Your personal knowledge base for markdown files. Add a vault folder to start organizing your documents.
+            <p className="text-sm" style={{ color: 'var(--text-secondary)', lineHeight: 1.7, marginBottom: 40 }}>
+              Your personal knowledge base for markdown files.<br />
+              Add a vault folder to start organizing your documents.
             </p>
-            <div className="flex gap-3 justify-center">
+            <div className="flex gap-4 justify-center items-center">
               <button
                 onClick={async () => {
                   const path = await window.api.selectFolder()

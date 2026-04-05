@@ -21,6 +21,9 @@ interface FileState {
   renameFile: (oldPath: string, newName: string) => Promise<void>
   saveFile: (path: string, content: string) => Promise<void>
   createFile: (folder: string, name: string, content: string) => Promise<void>
+  createFolder: (parentPath: string, name: string) => Promise<string>
+  moveItem: (sourcePath: string, destFolder: string) => Promise<void>
+  refreshVaults: () => Promise<void>
   handleFileEvent: (event: FileEvent) => void
   hydrateFromScan: (vaultPaths: string[], treeResults: FileEntry[][], recentlyOpened: string[]) => void
 }
@@ -28,6 +31,42 @@ interface FileState {
 function addToRecent(list: string[], path: string, max = 10): string[] {
   const filtered = list.filter((p) => p !== path)
   return [path, ...filtered].slice(0, max)
+}
+
+function insertIntoTree(tree: FileEntry[], parentPath: string, entry: FileEntry): FileEntry[] {
+  return tree.map((node) => {
+    if (node.path === parentPath && node.isDirectory) {
+      if (node.children?.some((c) => c.path === entry.path)) return node
+      return { ...node, children: [...(node.children ?? []), entry] }
+    }
+    if (node.isDirectory && node.children) {
+      return { ...node, children: insertIntoTree(node.children, parentPath, entry) }
+    }
+    return node
+  })
+}
+
+function removeFromTree(tree: FileEntry[], targetPath: string): FileEntry[] {
+  return tree
+    .filter((node) => node.path !== targetPath)
+    .map((node) => {
+      if (node.isDirectory && node.children) {
+        return { ...node, children: removeFromTree(node.children, targetPath) }
+      }
+      return node
+    })
+}
+
+function updateInTree(tree: FileEntry[], targetPath: string, entry: FileEntry): FileEntry[] {
+  return tree.map((node) => {
+    if (node.path === targetPath) {
+      return { ...node, ...entry, children: node.children }
+    }
+    if (node.isDirectory && node.children) {
+      return { ...node, children: updateInTree(node.children, targetPath, entry) }
+    }
+    return node
+  })
 }
 
 export const useFileStore = create<FileState>()((set, get) => ({
@@ -42,6 +81,7 @@ export const useFileStore = create<FileState>()((set, get) => ({
   lastWriteTimestamp: new Map(),
 
   addVault: async (path) => {
+    if (get().vaultPaths.includes(path)) return
     const tree = await window.api.scanVault(path)
     window.api.watchVault(path)
     set((s) => {
@@ -164,24 +204,83 @@ export const useFileStore = create<FileState>()((set, get) => ({
     await get().openFile(newPath)
   },
 
+  createFolder: async (parentPath, name) => {
+    const folderPath = `${parentPath}/${name}`
+    await window.api.createFolder(folderPath)
+    // Optimistically insert the folder into the tree (scanVault prunes empty dirs)
+    const newEntry: FileEntry = {
+      path: folderPath,
+      name,
+      size: 0,
+      created: Date.now(),
+      modified: Date.now(),
+      preview: '',
+      isDirectory: true,
+      children: [],
+    }
+    set((s) => ({ fileTree: insertIntoTree(s.fileTree, parentPath, newEntry) }))
+    return folderPath
+  },
+
+  moveItem: async (sourcePath, destFolder) => {
+    await window.api.moveItem(sourcePath, destFolder)
+    // Chokidar will pick up the changes and trigger refreshVaults via file events.
+    // But moves (unlink+add) can be messy — do a full rescan to be safe.
+    await get().refreshVaults()
+  },
+
+  refreshVaults: async () => {
+    const { vaultPaths } = get()
+    const treeResults: FileEntry[][] = []
+    for (const vp of vaultPaths) {
+      const tree = await window.api.scanVault(vp)
+      treeResults.push(tree)
+    }
+    const files = new Map<string, FileEntry>()
+    const fileTree: FileEntry[] = []
+    for (const trees of treeResults) {
+      fileTree.push(...trees)
+      const flatten = (entries: FileEntry[]) => {
+        for (const entry of entries) {
+          if (!entry.isDirectory) files.set(entry.path, entry)
+          if (entry.children) flatten(entry.children)
+        }
+      }
+      flatten(trees)
+    }
+    set((s) => ({
+      files,
+      fileTree,
+      // Update open tabs — remove any that no longer exist
+      openTabs: s.openTabs.filter((t) => files.has(t.path)),
+      activeTabPath: s.activeTabPath && files.has(s.activeTabPath) ? s.activeTabPath : null,
+    }))
+  },
+
   handleFileEvent: (event) => {
     set((s) => {
       const newFiles = new Map(s.files)
       if (event.type === 'added' && event.entry) {
-        newFiles.set(event.path, event.entry)
-        return { files: newFiles, recentlyAdded: addToRecent(s.recentlyAdded, event.path) }
+        if (!event.entry.isDirectory) newFiles.set(event.path, event.entry)
+        const parentPath = event.path.substring(0, event.path.lastIndexOf('/'))
+        return {
+          files: newFiles,
+          fileTree: insertIntoTree(s.fileTree, parentPath, event.entry),
+          recentlyAdded: event.entry.isDirectory ? s.recentlyAdded : addToRecent(s.recentlyAdded, event.path),
+        }
       }
       if (event.type === 'changed' && event.entry) {
         const lastWrite = s.lastWriteTimestamp.get(event.path)
         if (lastWrite && Date.now() - lastWrite < 2000) return s
         newFiles.set(event.path, event.entry)
-        return { files: newFiles }
+        return { files: newFiles, fileTree: updateInTree(s.fileTree, event.path, event.entry) }
       }
       if (event.type === 'removed') {
         newFiles.delete(event.path)
         const newContents = new Map(s.fileContents); newContents.delete(event.path)
         return {
           files: newFiles, fileContents: newContents,
+          fileTree: removeFromTree(s.fileTree, event.path),
           openTabs: s.openTabs.filter((t) => t.path !== event.path),
           activeTabPath: s.activeTabPath === event.path ? (s.openTabs.length > 1 ? s.openTabs.find((t) => t.path !== event.path)?.path ?? null : null) : s.activeTabPath,
         }
@@ -205,6 +304,7 @@ export const useFileStore = create<FileState>()((set, get) => ({
       flatten(trees)
     }
     recentlyAdded.sort((a, b) => (files.get(b)?.created ?? 0) - (files.get(a)?.created ?? 0))
-    set({ vaultPaths, files, fileTree, recentlyOpened: recentlyOpened.filter((p) => files.has(p)), recentlyAdded: recentlyAdded.slice(0, 10) })
+    const uniqueVaultPaths = [...new Set(vaultPaths)]
+    set({ vaultPaths: uniqueVaultPaths, files, fileTree, recentlyOpened: recentlyOpened.filter((p) => files.has(p)), recentlyAdded: recentlyAdded.slice(0, 10) })
   },
 }))
