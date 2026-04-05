@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #FAF8F5;
+  --surface: #FFFFFF;
+  --text-primary: #1A1A1A;
+  --text-secondary: #6B6B6B;
+  --accent: #C4654A;
+  --accent-secondary: #7A9E7E;
+  --border: #E8E4DF;
+  --sidebar-bg: #F3F0EB;
+}
+
+.dark {
+  --bg: #1C1C1E;
+  --surface: #2C2C2E;
+  --text-primary: #E8E6E3;
+  --text-secondary: #9A9A9A;
+  --accent: #C4654A;
+  --accent-secondary: #7A9E7E;
+  --border: #3A3A3C;
+  --sidebar-bg: #232325;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body, #root { height: 100%; overflow: hidden; }
+body {
+  font-family: 'Source Sans 3', sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--text-secondary); border-radius: 3px; opacity: 0.5; }
+::-webkit-scrollbar-thumb:hover { opacity: 1; }
+
+.drag-region { -webkit-app-region: drag; }
+.no-drag { -webkit-app-region: no-drag; }
