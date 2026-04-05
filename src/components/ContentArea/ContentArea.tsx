@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useFileStore } from '@/stores/fileStore'
 import { useUIStore } from '@/stores/uiStore'
+import { formatFileSize } from '@/utils/format'
 import { TabBar } from '../TabBar/TabBar'
 import { FileInfoBar } from '../FileInfoBar/FileInfoBar'
 import { MarkdownViewer } from '../MarkdownViewer/MarkdownViewer'
@@ -8,11 +9,15 @@ import { Editor } from '../Editor/Editor'
 
 export function ContentArea() {
   const activeTabPath = useFileStore((s) => s.activeTabPath)
+  const files = useFileStore((s) => s.files)
   const fileContents = useFileStore((s) => s.fileContents)
   const vaultPaths = useFileStore((s) => s.vaultPaths)
   const editMode = useUIStore((s) => s.editMode)
   const content = activeTabPath ? fileContents.get(activeTabPath) ?? '' : ''
   const [dragOver, setDragOver] = useState(false)
+
+  const file = activeTabPath ? files.get(activeTabPath) : null
+  const isLargeFile = file && file.size > 1024 * 1024
 
   return (
     <div className="flex-1 flex flex-col overflow-hidden bg-[var(--bg)] relative"
@@ -22,16 +27,23 @@ export function ContentArea() {
         e.preventDefault()
         setDragOver(false)
         if (vaultPaths.length === 0) return
-        const files = Array.from(e.dataTransfer.files)
-        for (const file of files) {
-          if (file.name.endsWith('.md')) await window.api.copyFileToVault(file.path, vaultPaths[0])
+        const droppedFiles = Array.from(e.dataTransfer.files)
+        for (const droppedFile of droppedFiles) {
+          if (droppedFile.name.endsWith('.md')) await window.api.copyFileToVault(droppedFile.path, vaultPaths[0])
         }
       }}>
       <TabBar />
       <FileInfoBar />
       {activeTabPath ? (
         <div className="flex-1 overflow-y-auto">
-          {editMode ? <Editor content={content} filePath={activeTabPath} /> : <MarkdownViewer content={content} />}
+          {isLargeFile && editMode ? (
+            <div className="flex items-center justify-center p-8">
+              <div className="text-center">
+                <p className="text-sm text-[var(--text-secondary)] mb-2">This file is large ({formatFileSize(file.size)}) and may be slow to edit.</p>
+                <p className="text-xs text-[var(--text-secondary)]">Switch to Reading mode to view without performance issues.</p>
+              </div>
+            </div>
+          ) : editMode ? <Editor content={content} filePath={activeTabPath} /> : <MarkdownViewer content={content} />}
         </div>
       ) : (
         <div className="flex-1 flex items-center justify-center">
