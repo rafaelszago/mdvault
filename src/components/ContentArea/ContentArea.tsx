@@ -29,7 +29,7 @@ export function ContentArea() {
         if (vaultPaths.length === 0) return
         const droppedFiles = Array.from(e.dataTransfer.files)
         for (const droppedFile of droppedFiles) {
-          if (droppedFile.name.endsWith('.md')) await window.api.copyFileToVault(droppedFile.path, vaultPaths[0])
+          if (droppedFile.name.endsWith('.md')) await window.api.copyFileToVault((droppedFile as any).path, vaultPaths[0])
         }
       }}>
       <TabBar />

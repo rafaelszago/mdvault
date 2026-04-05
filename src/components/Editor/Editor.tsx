@@ -15,7 +15,7 @@ export function Editor({ content, filePath }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const viewRef = useRef<EditorView | null>(null)
   const saveFile = useFileStore((s) => s.saveFile)
-  const debounceRef = useRef<ReturnType<typeof setTimeout>>()
+  const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   const onUpdate = useCallback(
     (newContent: string) => {

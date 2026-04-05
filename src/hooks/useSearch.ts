@@ -12,7 +12,7 @@ export function useSearch() {
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<SearchHit[]>([])
   const [recentSearches, setRecentSearches] = useState<string[]>([])
-  const debounceRef = useRef<ReturnType<typeof setTimeout>>()
+  const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   const search = useCallback((q: string) => {
     setQuery(q)
