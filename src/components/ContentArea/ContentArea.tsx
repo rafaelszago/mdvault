@@ -1,10 +1,25 @@
 import { useFileStore } from '@/stores/fileStore'
+import { useUIStore } from '@/stores/uiStore'
+import { TabBar } from '../TabBar/TabBar'
+import { FileInfoBar } from '../FileInfoBar/FileInfoBar'
+import { MarkdownViewer } from '../MarkdownViewer/MarkdownViewer'
+import { Editor } from '../Editor/Editor'
 
 export function ContentArea() {
   const activeTabPath = useFileStore((s) => s.activeTabPath)
+  const fileContents = useFileStore((s) => s.fileContents)
+  const editMode = useUIStore((s) => s.editMode)
+  const content = activeTabPath ? fileContents.get(activeTabPath) ?? '' : ''
+
   return (
     <div className="flex-1 flex flex-col overflow-hidden bg-[var(--bg)]">
-      {!activeTabPath && (
+      <TabBar />
+      <FileInfoBar />
+      {activeTabPath ? (
+        <div className="flex-1 overflow-y-auto">
+          {editMode ? <Editor content={content} filePath={activeTabPath} /> : <MarkdownViewer content={content} />}
+        </div>
+      ) : (
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center">
             <h2 className="font-display text-2xl text-[var(--text-secondary)] mb-2">Welcome to Markdown Vault</h2>
