@@ -7,5 +7,9 @@ mac:
     - dmg
   category: public.app-category.productivity
   icon: build/icons/mac/icon.icns
+  hardenedRuntime: true
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+  notarize: true
 dmg:
-  artifactName: "${productName}-${version}.${ext}"
+  artifactName: "${productName}-${version}-${arch}.${ext}"
