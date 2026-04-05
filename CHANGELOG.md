@@ -1,3 +1,10 @@
+## [1.0.3](https://github.com/rafaelszago/markdown-vault/compare/v1.0.2...v1.0.3) (2026-04-05)
+
+
+### Bug Fixes
+
+* add --publish never to electron-builder to prevent GH_TOKEN error ([b1d851e](https://github.com/rafaelszago/markdown-vault/commit/b1d851e89c99473b3f1d5c3fb3d650f4322f0ff2))
+
 ## [1.0.2](https://github.com/rafaelszago/markdown-vault/compare/v1.0.1...v1.0.2) (2026-04-05)
 
 
