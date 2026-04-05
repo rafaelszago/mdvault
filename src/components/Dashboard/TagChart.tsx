@@ -12,17 +12,51 @@ export function TagChart() {
   tagCounts.sort((a, b) => b.count - a.count)
   const maxCount = Math.max(1, ...tagCounts.map((t) => t.count))
 
-  if (tagCounts.length === 0) return <p className="text-sm text-[var(--text-secondary)]">No tagged files yet</p>
+  if (tagCounts.length === 0) {
+    return (
+      <p style={{ fontSize: 13, color: 'var(--text-secondary)', fontStyle: 'italic' }}>
+        No tagged files yet. Tag some files to see usage stats.
+      </p>
+    )
+  }
 
   return (
-    <div className="space-y-2">
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       {tagCounts.map((t) => (
-        <div key={t.name} className="flex items-center gap-2">
-          <span className="text-xs w-24 text-right truncate text-[var(--text-secondary)]">{t.name}</span>
-          <div className="flex-1 h-5 bg-[var(--sidebar-bg)] rounded overflow-hidden">
-            <div className="h-full rounded transition-all" style={{ width: `${(t.count / maxCount) * 100}%`, backgroundColor: t.color }} />
+        <div key={t.name} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <span style={{
+            width: 80,
+            textAlign: 'right',
+            fontSize: 11,
+            fontFamily: '"JetBrains Mono", monospace',
+            fontWeight: 600,
+            color: t.color,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}>{t.name}</span>
+          <div style={{
+            flex: 1,
+            height: 8,
+            background: 'var(--bg)',
+            borderRadius: 99,
+            overflow: 'hidden',
+          }}>
+            <div style={{
+              height: '100%',
+              borderRadius: 99,
+              width: `${(t.count / maxCount) * 100}%`,
+              backgroundColor: t.color,
+              boxShadow: `0 0 8px ${t.color}40`,
+              transition: 'width 0.3s ease',
+            }} />
           </div>
-          <span className="text-xs w-8 text-[var(--text-secondary)]">{t.count}</span>
+          <span style={{
+            width: 24,
+            fontSize: 11,
+            fontFamily: '"JetBrains Mono", monospace',
+            color: 'var(--text-secondary)',
+          }}>{t.count}</span>
         </div>
       ))}
     </div>

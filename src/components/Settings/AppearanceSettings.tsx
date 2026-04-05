@@ -11,25 +11,100 @@ export function AppearanceSettings() {
 
   return (
     <div>
-      <h3 className="font-display text-xl font-semibold mb-4">Theme</h3>
-      <div className="flex gap-3 mb-10">
+      <h3 style={{
+        fontSize: 11,
+        fontFamily: '"JetBrains Mono", monospace',
+        fontWeight: 600,
+        letterSpacing: '0.1em',
+        textTransform: 'uppercase',
+        color: 'var(--text-secondary)',
+        marginBottom: 16,
+      }}>Theme</h3>
+
+      <div style={{ display: 'flex', gap: 12, marginBottom: 40 }}>
         {(['light', 'dark', 'system'] as const).map((t) => (
-          <button key={t} onClick={() => handleThemeChange(t)}
-            className={`px-6 py-3 text-sm font-medium rounded-lg border-2 transition-all ${
-              theme === t
-                ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
-                : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]'
-            }`}>{t.charAt(0).toUpperCase() + t.slice(1)}</button>
+          <button
+            key={t}
+            onClick={() => handleThemeChange(t)}
+            className="transition-all duration-200"
+            style={{
+              padding: '14px 28px',
+              fontSize: 13,
+              fontWeight: 600,
+              borderRadius: 10,
+              border: `2px solid ${theme === t ? 'var(--accent)' : 'var(--border)'}`,
+              background: theme === t ? 'var(--accent)' : 'var(--surface)',
+              color: theme === t ? '#fff' : 'var(--text-secondary)',
+              cursor: 'pointer',
+              boxShadow: theme === t ? '0 4px 14px var(--accent-glow)' : 'none',
+            }}
+            onMouseEnter={(e) => {
+              if (theme !== t) {
+                e.currentTarget.style.borderColor = 'var(--accent)'
+                e.currentTarget.style.color = 'var(--text-primary)'
+                e.currentTarget.style.transform = 'translateY(-1px)'
+              }
+            }}
+            onMouseLeave={(e) => {
+              if (theme !== t) {
+                e.currentTarget.style.borderColor = 'var(--border)'
+                e.currentTarget.style.color = 'var(--text-secondary)'
+                e.currentTarget.style.transform = 'translateY(0)'
+              }
+            }}
+          >
+            {t.charAt(0).toUpperCase() + t.slice(1)}
+          </button>
         ))}
       </div>
-      <h3 className="font-display text-xl font-semibold mb-4">Keyboard Shortcuts</h3>
-      <div className="space-y-0 text-sm">
-        {[['Cmd+K', 'Global search'], ['Cmd+N', 'Quick capture'], ['Cmd+E', 'Toggle edit/read'],
-          ['Cmd+B', 'Toggle sidebar'], ['Cmd+,', 'Settings'], ['Cmd+W', 'Close tab'],
-          ['Cmd+Opt+Right', 'Next tab'], ['Cmd+Opt+Left', 'Previous tab']].map(([key, action]) => (
-          <div key={key} className="flex justify-between py-3 border-b border-[var(--border)]">
-            <span className="text-[var(--text-primary)]">{action}</span>
-            <kbd className="font-mono text-xs bg-[var(--surface)] border border-[var(--border)] px-2.5 py-1 rounded-md">{key}</kbd>
+
+      <h3 style={{
+        fontSize: 11,
+        fontFamily: '"JetBrains Mono", monospace',
+        fontWeight: 600,
+        letterSpacing: '0.1em',
+        textTransform: 'uppercase',
+        color: 'var(--text-secondary)',
+        marginBottom: 16,
+      }}>Keyboard Shortcuts</h3>
+
+      <div style={{
+        background: 'var(--surface)',
+        border: '1px solid var(--border)',
+        borderRadius: 12,
+        overflow: 'hidden',
+      }}>
+        {[
+          ['Cmd+K', 'Global search'],
+          ['Cmd+N', 'Quick capture'],
+          ['Cmd+E', 'Toggle edit/read'],
+          ['Cmd+B', 'Toggle sidebar'],
+          ['Cmd+,', 'Settings'],
+          ['Cmd+W', 'Close tab'],
+          ['Cmd+Opt+\u2192', 'Next tab'],
+          ['Cmd+Opt+\u2190', 'Previous tab'],
+        ].map(([key, action], i, arr) => (
+          <div
+            key={key}
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              padding: '12px 16px',
+              borderBottom: i < arr.length - 1 ? '1px solid var(--border)' : 'none',
+            }}
+          >
+            <span style={{ fontSize: 13, color: 'var(--text-primary)' }}>{action}</span>
+            <kbd style={{
+              padding: '3px 10px',
+              fontSize: 11,
+              fontFamily: '"JetBrains Mono", monospace',
+              fontWeight: 500,
+              color: 'var(--text-secondary)',
+              background: 'var(--bg)',
+              border: '1px solid var(--border)',
+              borderRadius: 6,
+            }}>{key}</kbd>
           </div>
         ))}
       </div>

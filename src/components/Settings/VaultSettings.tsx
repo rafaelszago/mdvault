@@ -22,17 +22,83 @@ export function VaultSettings() {
 
   return (
     <div>
-      <h3 className="font-display text-lg font-semibold mb-4">Vault Folders</h3>
-      <div className="space-y-2 mb-4">
+      <h3 style={{
+        fontSize: 11,
+        fontFamily: '"JetBrains Mono", monospace',
+        fontWeight: 600,
+        letterSpacing: '0.1em',
+        textTransform: 'uppercase',
+        color: 'var(--text-secondary)',
+        marginBottom: 16,
+      }}>Vault Folders</h3>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 20 }}>
         {vaultPaths.map((path) => (
-          <div key={path} className="flex items-center justify-between p-2 bg-[var(--sidebar-bg)] rounded-md">
-            <span className="text-sm truncate flex-1">{path}</span>
-            <button onClick={() => handleRemove(path)} className="text-xs text-red-500 hover:opacity-70 ml-2">Remove</button>
+          <div
+            key={path}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              padding: '10px 14px',
+              background: 'var(--surface)',
+              border: '1px solid var(--border)',
+              borderRadius: 8,
+            }}
+          >
+            <span style={{
+              fontSize: 13,
+              fontFamily: '"JetBrains Mono", monospace',
+              color: 'var(--text-primary)',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+              flex: 1,
+            }}>{path}</span>
+            <button
+              onClick={() => handleRemove(path)}
+              className="transition-colors duration-150"
+              style={{
+                fontSize: 11,
+                fontFamily: '"JetBrains Mono", monospace',
+                color: '#EF4444',
+                marginLeft: 12,
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.opacity = '0.7' }}
+              onMouseLeave={(e) => { e.currentTarget.style.opacity = '1' }}
+            >
+              remove
+            </button>
           </div>
         ))}
-        {vaultPaths.length === 0 && <p className="text-sm text-[var(--text-secondary)]">No vault folders added</p>}
+        {vaultPaths.length === 0 && (
+          <p style={{ fontSize: 13, color: 'var(--text-secondary)', fontStyle: 'italic' }}>
+            No vault folders configured yet.
+          </p>
+        )}
       </div>
-      <button onClick={handleAdd} className="px-3 py-1.5 text-sm bg-[var(--accent)] text-white rounded-md hover:opacity-90">Add Vault Folder</button>
+
+      <button
+        onClick={handleAdd}
+        className="transition-all duration-150"
+        style={{
+          padding: '10px 20px',
+          fontSize: 13,
+          fontWeight: 600,
+          color: '#fff',
+          background: 'var(--accent)',
+          borderRadius: 8,
+          border: 'none',
+          cursor: 'pointer',
+        }}
+        onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-1px)'; e.currentTarget.style.boxShadow = '0 4px 14px var(--accent-glow)' }}
+        onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = 'none' }}
+      >
+        Add Vault Folder
+      </button>
     </div>
   )
 }

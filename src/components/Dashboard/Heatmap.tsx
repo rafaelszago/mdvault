@@ -13,8 +13,8 @@ export function Heatmap() {
   const weeks = 26
   const today = new Date()
   const startDate = startOfWeek(subWeeks(today, weeks - 1), { weekStartsOn: 0 })
-  const cellSize = 12
-  const gap = 2
+  const cellSize = 13
+  const gap = 3
 
   const cells: { x: number; y: number; date: string; count: number }[] = []
   for (let w = 0; w < weeks; w++) {
@@ -27,17 +27,26 @@ export function Heatmap() {
   }
 
   const getColor = (count: number): string => {
-    if (count === 0) return 'var(--sidebar-bg)'
+    if (count === 0) return 'var(--bg)'
     const intensity = Math.min(count / maxCount, 1)
-    const opacity = 0.2 + intensity * 0.8
-    return `rgba(196, 101, 74, ${opacity})`
+    const opacity = 0.25 + intensity * 0.75
+    return `rgba(224, 122, 86, ${opacity})`
   }
 
   return (
-    <div className="overflow-x-auto">
+    <div style={{ overflowX: 'auto' }}>
       <svg width={weeks * (cellSize + gap)} height={7 * (cellSize + gap)}>
         {cells.map((cell) => (
-          <rect key={cell.date} x={cell.x} y={cell.y} width={cellSize} height={cellSize} rx={2} fill={getColor(cell.count)}>
+          <rect
+            key={cell.date}
+            x={cell.x}
+            y={cell.y}
+            width={cellSize}
+            height={cellSize}
+            rx={3}
+            fill={getColor(cell.count)}
+            style={{ transition: 'fill 0.15s ease' }}
+          >
             <title>{`${cell.date}: ${cell.count} file${cell.count !== 1 ? 's' : ''}`}</title>
           </rect>
         ))}

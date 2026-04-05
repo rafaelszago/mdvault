@@ -23,23 +23,61 @@ export function Dashboard() {
   }
 
   return (
-    <div className="p-8 max-w-3xl mx-auto">
-      <h2 className="font-display text-3xl font-bold mb-8">Dashboard</h2>
-      <div className="grid grid-cols-3 gap-4 mb-8">
+    <div style={{ padding: '40px 48px', maxWidth: 900, margin: '0 auto' }}>
+      <h2 style={{
+        fontSize: 28,
+        fontWeight: 700,
+        marginBottom: 32,
+        letterSpacing: '-0.02em',
+      }}>Dashboard</h2>
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, marginBottom: 40 }}>
         <StatCard label="Total Files" value={totalFiles} />
         <StatCard label="This Week" value={thisWeek} />
         <StatCard label="This Month" value={thisMonth} />
         <StatCard label="Storage" value={formatFileSize(totalSize)} />
         <StatCard label="Total Words" value={totalWords.toLocaleString()} />
       </div>
-      <div className="mb-8">
-        <h3 className="font-display text-xl font-semibold mb-4">Tag Usage</h3>
-        <TagChart />
-      </div>
-      <div>
-        <h3 className="font-display text-xl font-semibold mb-4">Activity</h3>
-        <Heatmap />
-      </div>
+
+      <section style={{ marginBottom: 40 }}>
+        <h3 style={{
+          fontSize: 11,
+          fontFamily: '"JetBrains Mono", monospace',
+          fontWeight: 600,
+          letterSpacing: '0.1em',
+          textTransform: 'uppercase',
+          color: 'var(--text-secondary)',
+          marginBottom: 16,
+        }}>Tag Usage</h3>
+        <div style={{
+          background: 'var(--surface)',
+          border: '1px solid var(--border)',
+          borderRadius: 12,
+          padding: 20,
+        }}>
+          <TagChart />
+        </div>
+      </section>
+
+      <section>
+        <h3 style={{
+          fontSize: 11,
+          fontFamily: '"JetBrains Mono", monospace',
+          fontWeight: 600,
+          letterSpacing: '0.1em',
+          textTransform: 'uppercase',
+          color: 'var(--text-secondary)',
+          marginBottom: 16,
+        }}>Activity</h3>
+        <div style={{
+          background: 'var(--surface)',
+          border: '1px solid var(--border)',
+          borderRadius: 12,
+          padding: 20,
+        }}>
+          <Heatmap />
+        </div>
+      </section>
     </div>
   )
 }
