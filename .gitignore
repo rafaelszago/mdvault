@@ -1,6 +1,8 @@
 node_modules/
+build/
 dist/
 dist-electron/
 release/
 .DS_Store
+.idea/
 *.log
