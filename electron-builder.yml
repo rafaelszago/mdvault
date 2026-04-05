@@ -1,0 +1,11 @@
+appId: com.markdownvault.app
+productName: Markdown Vault
+directories:
+  output: release
+mac:
+  target:
+    - dmg
+  category: public.app-category.productivity
+  icon: build/icon.icns
+dmg:
+  artifactName: "${productName}-${version}.${ext}"
