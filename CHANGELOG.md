@@ -1,3 +1,10 @@
+## [1.0.2](https://github.com/rafaelszago/markdown-vault/compare/v1.0.1...v1.0.2) (2026-04-05)
+
+
+### Bug Fixes
+
+* disable notarization for faster CI builds ([e1504dc](https://github.com/rafaelszago/markdown-vault/commit/e1504dce80655227c1fdf37238e2001602b8af2b))
+
 ## [1.0.1](https://github.com/rafaelszago/markdown-vault/compare/v1.0.0...v1.0.1) (2026-04-05)
 
 
