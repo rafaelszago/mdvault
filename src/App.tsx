@@ -1,0 +1,56 @@
+import { useEffect } from 'react'
+import { MainLayout } from './components/Layout/MainLayout'
+import { useFileStore } from './stores/fileStore'
+import { useTagStore } from './stores/tagStore'
+import { useUIStore } from './stores/uiStore'
+import { useKeyboard } from './hooks/useKeyboard'
+
+export default function App() {
+  const theme = useUIStore((s) => s.theme)
+
+  useEffect(() => {
+    async function hydrate() {
+      const settings = await window.api.getSettings()
+      const tagData = await window.api.getTags()
+      const favorites = await window.api.getFavorites()
+      const recentlyOpened = await window.api.getRecentlyOpened()
+
+      useUIStore.getState().setTheme(settings.theme)
+      useUIStore.getState().setSidebarWidth(settings.sidebarWidth)
+      useTagStore.getState().hydrate(tagData, favorites)
+
+      const treeResults = await Promise.all(
+        settings.vaultPaths.map((p) => window.api.scanVault(p)),
+      )
+      useFileStore.getState().hydrateFromScan(settings.vaultPaths, treeResults, recentlyOpened)
+
+      for (const vaultPath of settings.vaultPaths) {
+        window.api.watchVault(vaultPath)
+      }
+
+      window.api.onFileEvent((event) => {
+        useFileStore.getState().handleFileEvent(event as any)
+      })
+    }
+    hydrate()
+  }, [])
+
+  useEffect(() => {
+    const root = document.documentElement
+    if (theme === 'system') {
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+      root.classList.toggle('dark', prefersDark)
+    } else {
+      root.classList.toggle('dark', theme === 'dark')
+    }
+  }, [theme])
+
+  useKeyboard()
+
+  const isQuickCapture = window.location.hash === '#/quick-capture'
+  if (isQuickCapture) {
+    return <div className="p-4">Quick Capture (coming soon)</div>
+  }
+
+  return <MainLayout />
+}
