@@ -69,6 +69,7 @@ function createQuickCaptureWindow(): void {
     height: 500,
     resizable: false,
     alwaysOnTop: true,
+    icon: path.join(__dirname, '..', 'build', 'icons', 'png', '512x512.png'),
     titleBarStyle: 'hiddenInset',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
