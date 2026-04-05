@@ -2,6 +2,9 @@ import { useState } from 'react'
 import { useFileStore } from '@/stores/fileStore'
 import { useUIStore } from '@/stores/uiStore'
 import { wordCount, readingTime, formatRelativeDate } from '@/utils/format'
+import { useFileTags } from '@/hooks/useTags'
+import { TagBadge } from '../TagManager/TagBadge'
+import { TagPicker } from '../TagManager/TagPicker'
 
 export function FileInfoBar() {
   const activeTabPath = useFileStore((s) => s.activeTabPath)
@@ -12,6 +15,8 @@ export function FileInfoBar() {
   const toggleEditMode = useUIStore((s) => s.toggleEditMode)
   const [editing, setEditing] = useState(false)
   const [editName, setEditName] = useState('')
+  const [showTagPicker, setShowTagPicker] = useState(false)
+  const entryTags = useFileTags(activeTabPath ?? '')
 
   if (!activeTabPath) return null
   const file = files.get(activeTabPath)
@@ -44,6 +49,16 @@ export function FileInfoBar() {
           </h1>
         )}
         <span className="text-xs text-[var(--text-secondary)] truncate">{breadcrumb}</span>
+        <div className="relative flex items-center gap-1">
+          {entryTags.map((tag) => <TagBadge key={tag.id} tag={tag} />)}
+          <button onClick={() => setShowTagPicker(!showTagPicker)}
+            className="text-xs text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors px-1.5 py-0.5 rounded border border-dashed border-[var(--border)] hover:border-[var(--accent)]">
+            + Tag
+          </button>
+          {showTagPicker && activeTabPath && (
+            <TagPicker filePath={activeTabPath} onClose={() => setShowTagPicker(false)} />
+          )}
+        </div>
       </div>
       <div className="flex items-center gap-4 text-xs text-[var(--text-secondary)] shrink-0">
         <button onClick={toggleEditMode}
