@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { MainLayout } from './components/Layout/MainLayout'
 import { SearchModal } from './components/SearchModal/SearchModal'
+import { QuickCapture } from './components/QuickCapture/QuickCapture'
 import { useFileStore } from './stores/fileStore'
 import { useTagStore } from './stores/tagStore'
 import { useUIStore } from './stores/uiStore'
@@ -51,9 +52,7 @@ export default function App() {
   useSearchIndexer()
 
   const isQuickCapture = window.location.hash === '#/quick-capture'
-  if (isQuickCapture) {
-    return <div className="p-4">Quick Capture (coming soon)</div>
-  }
+  if (isQuickCapture) return <QuickCapture />
 
   return (
     <>
