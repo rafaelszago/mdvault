@@ -1,6 +1,6 @@
 {
   "name": "mdvault",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "private": true,
   "description": "A beautiful, distraction-free desktop app for organizing, writing, and managing your markdown files. Built with Electron, React, and CodeMirror.",
   "license": "MIT",

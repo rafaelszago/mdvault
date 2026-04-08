@@ -1,3 +1,10 @@
+## [1.0.4](https://github.com/rafaelszago/mdvault/compare/v1.0.3...v1.0.4) (2026-04-08)
+
+
+### Bug Fixes
+
+* **styles:** repair Tailwind v4 setup so utility classes actually apply ([afcf462](https://github.com/rafaelszago/mdvault/commit/afcf462df1ff9d8887a47e17cc17ee3feb5fb3e9))
+
 ## [1.0.3](https://github.com/rafaelszago/markdown-vault/compare/v1.0.2...v1.0.3) (2026-04-05)
 
 
