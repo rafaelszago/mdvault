@@ -1,55 +1,89 @@
 @import "tailwindcss";
 
+@plugin "@tailwindcss/typography";
+
 @custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
+/*
+ * Design tokens are mapped inline to the CSS variables defined in :root / .dark
+ * below. Using `@theme inline` means the generated utilities (bg-bg, text-text-primary,
+ * border-border, etc.) resolve at runtime via `var(--x)`, so theme switching via the
+ * `.dark` class works automatically without Tailwind baking the values at build time.
+ */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-accent: var(--accent);
+  --color-accent-glow: var(--accent-glow);
+  --color-accent-secondary: var(--accent-secondary);
+  --color-border: var(--border);
+  --color-sidebar-bg: var(--sidebar-bg);
+  --color-overlay: var(--overlay);
+
   --font-display: "Playfair Display", serif;
   --font-body: "Source Sans 3", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
-
-  --color-accent: #C4654A;
-  --color-accent-secondary: #7A9E7E;
 }
 
 :root {
-  --bg: #FAF8F5;
-  --surface: #FFFFFF;
-  --surface-hover: #F5F2ED;
-  --text-primary: #1A1A1A;
-  --text-secondary: #6B6B6B;
-  --accent: #D4714F;
+  --bg: #faf8f5;
+  --surface: #ffffff;
+  --surface-hover: #f5f2ed;
+  --text-primary: #1a1a1a;
+  --text-secondary: #6b6b6b;
+  --accent: #d4714f;
   --accent-glow: rgba(212, 113, 79, 0.15);
-  --accent-secondary: #7A9E7E;
-  --border: #E8E4DF;
-  --sidebar-bg: #F3F0EB;
+  --accent-secondary: #7a9e7e;
+  --border: #e8e4df;
+  --sidebar-bg: #f3f0eb;
   --overlay: rgba(0, 0, 0, 0.3);
-  --shadow-sm: 0 1px 2px rgba(0,0,0,0.04), 0 1px 3px rgba(0,0,0,0.06);
-  --shadow-md: 0 4px 12px rgba(0,0,0,0.06), 0 2px 4px rgba(0,0,0,0.04);
-  --shadow-lg: 0 8px 30px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.06);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.06), 0 2px 4px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.06);
 }
 
 .dark {
-  --bg: #0F0F11;
-  --surface: #1A1A1F;
+  --bg: #0f0f11;
+  --surface: #1a1a1f;
   --surface-hover: #222228;
-  --text-primary: #EAEAE8;
+  --text-primary: #eaeae8;
   --text-secondary: #787880;
-  --accent: #E07A56;
+  --accent: #e07a56;
   --accent-glow: rgba(224, 122, 86, 0.12);
-  --accent-secondary: #6ECF8E;
-  --border: #2A2A30;
+  --accent-secondary: #6ecf8e;
+  --border: #2a2a30;
   --sidebar-bg: #141418;
   --overlay: rgba(0, 0, 0, 0.6);
-  --shadow-sm: 0 1px 2px rgba(0,0,0,0.2), 0 1px 3px rgba(0,0,0,0.15);
-  --shadow-md: 0 4px 12px rgba(0,0,0,0.25), 0 2px 4px rgba(0,0,0,0.2);
-  --shadow-lg: 0 8px 30px rgba(0,0,0,0.4), 0 4px 12px rgba(0,0,0,0.3);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2), 0 1px 3px rgba(0, 0, 0, 0.15);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.25), 0 2px 4px rgba(0, 0, 0, 0.2);
+  --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
-* { margin: 0; padding: 0; box-sizing: border-box; }
-html, body, #root { height: 100%; overflow: hidden; }
+/*
+ * Base resets — wrapped in @layer base so Tailwind utility classes (which live
+ * in @layer utilities, declared later) can still override padding/margin.
+ * Without the layer, this universal selector beats every utility regardless of
+ * specificity, breaking p-*, px-*, py-*, m-*, mx-*, my-* across the whole app.
+ */
+@layer base {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+}
+html,
+body,
+#root {
+  height: 100%;
+  overflow: hidden;
+}
 
 body {
-  font-family: 'Source Sans 3', sans-serif;
+  font-family: "Source Sans 3", sans-serif;
   background: var(--bg);
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
@@ -57,8 +91,13 @@ body {
 }
 
 /* Scrollbars */
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
 ::-webkit-scrollbar-thumb {
   background: var(--border);
   border-radius: 99px;
@@ -68,8 +107,12 @@ body {
 }
 
 /* Drag regions */
-.drag-region { -webkit-app-region: drag; }
-.no-drag { -webkit-app-region: no-drag; }
+.drag-region {
+  -webkit-app-region: drag;
+}
+.no-drag {
+  -webkit-app-region: no-drag;
+}
 
 /* Selection color */
 ::selection {
@@ -85,6 +128,10 @@ body {
 }
 
 /* Smooth transitions for theme switching */
-body, .sidebar-transition {
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+body,
+.sidebar-transition {
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
 }
