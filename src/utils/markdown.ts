@@ -1,5 +1,5 @@
-import MarkdownIt from 'markdown-it'
 import hljs from 'highlight.js'
+import MarkdownIt from 'markdown-it'
 
 const md = new MarkdownIt({
   html: true,
@@ -9,7 +9,9 @@ const md = new MarkdownIt({
     if (lang && hljs.getLanguage(lang)) {
       try {
         return `<pre class="hljs"><code>${hljs.highlight(str, { language: lang }).value}</code></pre>`
-      } catch { /* fall through */ }
+      } catch {
+        /* fall through */
+      }
     }
     return `<pre class="hljs"><code>${md.utils.escapeHtml(str)}</code></pre>`
   },

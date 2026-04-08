@@ -1,10 +1,12 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useTagStore } from '../tagStore'
 
 vi.stubGlobal('window', { api: { saveTags: vi.fn(), saveFavorites: vi.fn() } })
 
 describe('tagStore', () => {
-  beforeEach(() => { useTagStore.setState(useTagStore.getInitialState()) })
+  beforeEach(() => {
+    useTagStore.setState(useTagStore.getInitialState())
+  })
 
   it('creates a tag', () => {
     useTagStore.getState().createTag('research', '#C4654A')

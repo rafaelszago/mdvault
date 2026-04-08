@@ -1,12 +1,23 @@
 import { useEffect, useRef } from 'react'
 
-interface MenuItem { label: string; onClick: () => void; danger?: boolean }
-interface Props { x: number; y: number; items: MenuItem[]; onClose: () => void }
+interface MenuItem {
+  label: string
+  onClick: () => void
+  danger?: boolean
+}
+interface Props {
+  x: number
+  y: number
+  items: MenuItem[]
+  onClose: () => void
+}
 
 export function ContextMenu({ x, y, items, onClose }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    const handler = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) onClose() }
+    const handler = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) onClose()
+    }
     document.addEventListener('mousedown', handler)
     return () => document.removeEventListener('mousedown', handler)
   }, [onClose])
@@ -14,29 +25,28 @@ export function ContextMenu({ x, y, items, onClose }: Props) {
   return (
     <div
       ref={ref}
-      className="fixed z-50 py-1.5"
+      className="fixed z-50 py-1.5 bg-surface border border-border rounded-[10px]"
       style={{
         left: x,
         top: y,
         minWidth: 180,
-        background: 'var(--surface)',
-        border: '1px solid var(--border)',
-        borderRadius: 10,
         boxShadow: 'var(--shadow-lg)',
       }}
     >
       {items.map((item) => (
         <button
+          type="button"
           key={item.label}
-          onClick={() => { item.onClick(); onClose() }}
-          className="w-full text-left transition-colors duration-100"
-          style={{
-            padding: '7px 14px',
-            fontSize: '13px',
-            color: item.danger ? '#EF4444' : 'var(--text-primary)',
+          onClick={() => {
+            item.onClick()
+            onClose()
           }}
-          onMouseEnter={(e) => { e.currentTarget.style.background = item.danger ? 'rgba(239,68,68,0.08)' : 'var(--surface-hover)' }}
-          onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent' }}
+          className={`w-full text-left transition-colors duration-100 text-[13px] ${
+            item.danger
+              ? 'text-red-500 hover:bg-red-500/10'
+              : 'text-text-primary hover:bg-surface-hover'
+          }`}
+          style={{ padding: '7px 14px' }}
         >
           {item.label}
         </button>

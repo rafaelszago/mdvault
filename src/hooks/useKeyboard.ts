@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
-import { useUIStore } from '@/stores/uiStore'
 import { useFileStore } from '@/stores/fileStore'
+import { useUIStore } from '@/stores/uiStore'
 
 export function useKeyboard() {
   useEffect(() => {

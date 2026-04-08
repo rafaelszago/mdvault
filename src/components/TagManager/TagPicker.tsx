@@ -1,8 +1,11 @@
 import { useState } from 'react'
-import { useTagStore } from '@/stores/tagStore'
 import { useAllTags } from '@/hooks/useTags'
+import { useTagStore } from '@/stores/tagStore'
 
-interface Props { filePath: string; onClose: () => void }
+interface Props {
+  filePath: string
+  onClose: () => void
+}
 
 const DEFAULT_SUGGESTIONS = [
   { name: 'research', color: '#C4654A' },
@@ -35,32 +38,53 @@ export function TagPicker({ filePath, onClose }: Props) {
   }
 
   return (
-    <div className="absolute z-50 right-0 top-full mt-1 w-56 bg-[var(--surface)] rounded-lg shadow-lg border border-[var(--border)] overflow-hidden">
-      <div className="p-2 border-b border-[var(--border)]">
-        <input value={newTagName} onChange={(e) => setNewTagName(e.target.value)}
+    <div className="absolute z-50 right-0 top-full mt-1 w-56 bg-surface rounded-lg shadow-lg border border-border overflow-hidden">
+      <div className="p-2 border-b border-border">
+        <input
+          value={newTagName}
+          onChange={(e) => setNewTagName(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && newTagName.trim()) { handleCreateAndApply(newTagName.trim(), '#C4654A'); setNewTagName('') }
+            if (e.key === 'Enter' && newTagName.trim()) {
+              handleCreateAndApply(newTagName.trim(), '#C4654A')
+              setNewTagName('')
+            }
             if (e.key === 'Escape') onClose()
           }}
-          placeholder="New tag or filter..." className="w-full text-sm bg-transparent outline-none" autoFocus />
+          placeholder="New tag or filter..."
+          className="w-full text-sm bg-transparent outline-none"
+        />
       </div>
       <div className="max-h-48 overflow-y-auto p-1">
         {allTags.length === 0 && (
           <div className="p-2">
-            <p className="text-xs text-[var(--text-secondary)] mb-2">Suggested tags:</p>
+            <p className="text-xs text-text-secondary mb-2">Suggested tags:</p>
             {DEFAULT_SUGGESTIONS.map((s) => (
-              <button key={s.name} onClick={() => handleCreateAndApply(s.name, s.color)}
-                className="flex items-center gap-2 w-full px-2 py-1 text-sm rounded hover:bg-[var(--sidebar-bg)] transition-colors">
-                <span className="w-3 h-3 rounded-full" style={{ backgroundColor: s.color }} />{s.name}
+              <button
+                type="button"
+                key={s.name}
+                onClick={() => handleCreateAndApply(s.name, s.color)}
+                className="flex items-center gap-2 w-full px-2 py-1 text-sm rounded hover:bg-sidebar-bg transition-colors"
+              >
+                <span className="w-3 h-3 rounded-full" style={{ backgroundColor: s.color }} />
+                {s.name}
               </button>
             ))}
           </div>
         )}
         {allTags.map((tag) => (
-          <button key={tag.id} onClick={() => handleToggle(tag.id)}
-            className="flex items-center gap-2 w-full px-2 py-1 text-sm rounded hover:bg-[var(--sidebar-bg)] transition-colors">
-            <span className={`w-3 h-3 rounded-full border-2 ${fileTags.includes(tag.id) ? '' : 'border-dashed'}`}
-              style={{ backgroundColor: fileTags.includes(tag.id) ? tag.color : 'transparent', borderColor: tag.color }} />
+          <button
+            type="button"
+            key={tag.id}
+            onClick={() => handleToggle(tag.id)}
+            className="flex items-center gap-2 w-full px-2 py-1 text-sm rounded hover:bg-sidebar-bg transition-colors"
+          >
+            <span
+              className={`w-3 h-3 rounded-full border-2 ${fileTags.includes(tag.id) ? '' : 'border-dashed'}`}
+              style={{
+                backgroundColor: fileTags.includes(tag.id) ? tag.color : 'transparent',
+                borderColor: tag.color,
+              }}
+            />
             {tag.name}
           </button>
         ))}

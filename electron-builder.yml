@@ -1,5 +1,5 @@
-appId: com.markdownvault.app
-productName: Markdown Vault
+appId: com.mdvault.app
+productName: MDVault
 directories:
   output: release
 mac:

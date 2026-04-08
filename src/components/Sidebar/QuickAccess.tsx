@@ -1,11 +1,14 @@
+import { useState } from 'react'
 import { useFileStore } from '@/stores/fileStore'
 import { useTagStore } from '@/stores/tagStore'
-import { useState } from 'react'
 
 type Section = 'favorites' | 'recentlyOpened'
 
 export function QuickAccess() {
-  const [expanded, setExpanded] = useState<Record<Section, boolean>>({ favorites: false, recentlyOpened: false })
+  const [expanded, setExpanded] = useState<Record<Section, boolean>>({
+    favorites: false,
+    recentlyOpened: false,
+  })
   const favorites = useTagStore((s) => s.favorites)
   const recentlyOpened = useFileStore((s) => s.recentlyOpened)
   const files = useFileStore((s) => s.files)
@@ -16,27 +19,17 @@ export function QuickAccess() {
   const renderFileList = (paths: string[] | Set<string>) => {
     const list = paths instanceof Set ? [...paths] : paths
     if (list.length === 0) {
-      return <p className="px-5 py-1.5 text-[11px] text-[var(--text-secondary)]" style={{ fontStyle: 'italic' }}>None yet</p>
+      return <p className="px-5 py-1.5 text-[11px] text-text-secondary italic">None yet</p>
     }
     return list.map((p) => {
       const file = files.get(p)
       if (!file) return null
       return (
         <button
+          type="button"
           key={p}
           onClick={() => openFile(p)}
-          className="w-full text-left px-5 py-[5px] text-[13px] truncate transition-all duration-150"
-          style={{ color: 'var(--text-secondary)' }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.color = 'var(--text-primary)'
-            e.currentTarget.style.background = 'var(--surface-hover)'
-            e.currentTarget.style.paddingLeft = '22px'
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.color = 'var(--text-secondary)'
-            e.currentTarget.style.background = 'transparent'
-            e.currentTarget.style.paddingLeft = '20px'
-          }}
+          className="w-full text-left pr-5 pl-5 py-[5px] text-[13px] truncate transition-all duration-150 text-text-secondary hover:text-text-primary hover:bg-surface-hover hover:pl-[22px]"
           title={file.name}
         >
           {file.name.replace(/\.md$/, '')}
@@ -47,29 +40,26 @@ export function QuickAccess() {
 
   const sectionLabel = (section: Section) => {
     switch (section) {
-      case 'favorites': return 'Favorites'
-      case 'recentlyOpened': return 'Recent'
+      case 'favorites':
+        return 'Favorites'
+      case 'recentlyOpened':
+        return 'Recent'
     }
   }
 
   return (
-    <div style={{ borderBottom: '1px solid var(--border)' }}>
+    <div className="border-b border-border">
       {(['favorites', 'recentlyOpened'] as Section[]).map((section) => (
         <div key={section}>
           <button
+            type="button"
             onClick={() => toggle(section)}
-            className="w-full flex items-center gap-2 transition-colors duration-150"
+            className="w-full flex items-center gap-2 transition-colors duration-150 font-mono font-semibold uppercase text-text-secondary hover:text-text-primary"
             style={{
               padding: '8px 12px',
               fontSize: '10px',
-              fontFamily: '"JetBrains Mono", monospace',
-              fontWeight: 600,
               letterSpacing: '0.1em',
-              textTransform: 'uppercase' as const,
-              color: 'var(--text-secondary)',
             }}
-            onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--text-primary)' }}
-            onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-secondary)' }}
           >
             <span
               className="inline-block transition-transform duration-150"

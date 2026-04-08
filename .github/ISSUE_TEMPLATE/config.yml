@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Discussions
+    url: https://github.com/rafaelszago/mdvault/discussions
+    about: Ask questions, share ideas, or get help from the community.
+  - name: Security vulnerabilities
+    url: https://github.com/rafaelszago/mdvault/security/advisories/new
+    about: Please report security issues privately, not via public issues.

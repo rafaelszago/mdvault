@@ -1,6 +1,20 @@
-# Markdown Vault
+# MDVault
+
+[![CI](https://github.com/rafaelszago/mdvault/actions/workflows/ci.yml/badge.svg)](https://github.com/rafaelszago/mdvault/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/rafaelszago/mdvault?sort=semver)](https://github.com/rafaelszago/mdvault/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
 A beautiful, distraction-free desktop app for organizing, writing, and managing your markdown files. Built with Electron, React, and CodeMirror.
+
+![Screenshot](screenshot.png)
+
+> **Platform support:** MDVault currently ships as a signed macOS `.dmg` (Intel and Apple Silicon). Windows and Linux builds are not yet provided — contributions welcome!
+
+## Download
+
+Grab the latest macOS build from the [**Releases page**](https://github.com/rafaelszago/mdvault/releases/latest). Not a developer? That's all you need — download the `.dmg`, drag MDVault to Applications, and launch.
+
+If you'd rather build from source, keep reading.
 
 ## Features
 
@@ -38,14 +52,14 @@ A beautiful, distraction-free desktop app for organizing, writing, and managing 
 
 ### Prerequisites
 
-- Node.js 18+
-- npm
+- Node.js 20+ (LTS)
+- npm 10+
 
 ### Install
 
 ```bash
-git clone https://github.com/rafaelszago/markdown-vault.git
-cd markdown-vault
+git clone https://github.com/rafaelszago/mdvault.git
+cd mdvault
 npm install
 ```
 
@@ -94,6 +108,12 @@ src/
   styles/          Global CSS, markdown styles
 ```
 
+## Contributing
+
+Contributions are welcome! Please read [CONTRIBUTING.md](./CONTRIBUTING.md) before opening a PR — it covers the dev setup, commit conventions, and how releases are cut.
+
+For security issues, please follow the process in [SECURITY.md](./SECURITY.md) rather than opening a public issue.
+
 ## License
 
-MIT
+[MIT](./LICENSE) © Rafael Zago

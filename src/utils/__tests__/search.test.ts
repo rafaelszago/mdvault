@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { SearchIndex } from '../search'
 
 describe('SearchIndex', () => {
@@ -15,7 +15,11 @@ describe('SearchIndex', () => {
   it('finds files by content', () => {
     const index = new SearchIndex()
     index.addEntries([
-      { path: '/a/file.md', name: 'file.md', content: 'The quick brown fox jumps over the lazy dog' },
+      {
+        path: '/a/file.md',
+        name: 'file.md',
+        content: 'The quick brown fox jumps over the lazy dog',
+      },
     ])
     const results = index.search('brown fox')
     expect(results.length).toBe(1)

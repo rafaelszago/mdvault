@@ -1,6 +1,6 @@
-import { useState, useCallback, useRef, useEffect } from 'react'
-import { SearchIndex, type SearchHit } from '@/utils/search'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useFileStore } from '@/stores/fileStore'
+import { type SearchHit, SearchIndex } from '@/utils/search'
 
 const searchIndex = new SearchIndex()
 
@@ -27,7 +27,10 @@ export function useSearch() {
     if (q.trim()) setRecentSearches((prev) => [q, ...prev.filter((s) => s !== q)].slice(0, 5))
   }, [])
 
-  const clear = useCallback(() => { setQuery(''); setResults([]) }, [])
+  const clear = useCallback(() => {
+    setQuery('')
+    setResults([])
+  }, [])
 
   return { query, results, recentSearches, search, commitSearch, clear }
 }
@@ -53,12 +56,18 @@ export function useSearchIndexer() {
         const batch = paths.slice(i, i + 10)
         const contents = await Promise.all(batch.map((p) => window.api.readFile(p)))
         for (let j = 0; j < batch.length; j++) {
-          searchIndex.updateEntry({ path: batch[j], name: files.get(batch[j])?.name ?? '', content: contents[j] })
+          searchIndex.updateEntry({
+            path: batch[j],
+            name: files.get(batch[j])?.name ?? '',
+            content: contents[j],
+          })
         }
         await new Promise((r) => setTimeout(r, 50))
       }
     }
     indexAll()
-    return () => { cancelled = true }
-  }, [files])
+    return () => {
+      cancelled = true
+    }
+  }, [files, fileContents.has])
 }

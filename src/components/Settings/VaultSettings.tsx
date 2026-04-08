@@ -17,85 +17,55 @@ export function VaultSettings() {
   const handleRemove = async (path: string) => {
     removeVault(path)
     const settings = await window.api.getSettings()
-    await window.api.saveSettings({ ...settings, vaultPaths: settings.vaultPaths.filter((p) => p !== path) })
+    await window.api.saveSettings({
+      ...settings,
+      vaultPaths: settings.vaultPaths.filter((p) => p !== path),
+    })
   }
 
   return (
     <div>
-      <h3 style={{
-        fontSize: 11,
-        fontFamily: '"JetBrains Mono", monospace',
-        fontWeight: 600,
-        letterSpacing: '0.1em',
-        textTransform: 'uppercase',
-        color: 'var(--text-secondary)',
-        marginBottom: 16,
-      }}>Vault Folders</h3>
+      <h3
+        className="text-[11px] font-mono font-semibold uppercase text-text-secondary"
+        style={{ letterSpacing: '0.1em', marginBottom: 16 }}
+      >
+        Vault Folders
+      </h3>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 20 }}>
+      <div className="flex flex-col gap-2" style={{ marginBottom: 20 }}>
         {vaultPaths.map((path) => (
           <div
             key={path}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              padding: '10px 14px',
-              background: 'var(--surface)',
-              border: '1px solid var(--border)',
-              borderRadius: 8,
-            }}
+            className="flex items-center justify-between bg-surface border border-border rounded-lg"
+            style={{ padding: '10px 14px' }}
           >
-            <span style={{
-              fontSize: 13,
-              fontFamily: '"JetBrains Mono", monospace',
-              color: 'var(--text-primary)',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-              flex: 1,
-            }}>{path}</span>
+            <span className="text-[13px] font-mono text-text-primary truncate flex-1">{path}</span>
             <button
+              type="button"
               onClick={() => handleRemove(path)}
-              className="transition-colors duration-150"
-              style={{
-                fontSize: 11,
-                fontFamily: '"JetBrains Mono", monospace',
-                color: '#EF4444',
-                marginLeft: 12,
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-              }}
-              onMouseEnter={(e) => { e.currentTarget.style.opacity = '0.7' }}
-              onMouseLeave={(e) => { e.currentTarget.style.opacity = '1' }}
+              className="transition-opacity duration-150 text-[11px] font-mono text-red-500 bg-transparent border-none cursor-pointer hover:opacity-70"
+              style={{ marginLeft: 12 }}
             >
               remove
             </button>
           </div>
         ))}
         {vaultPaths.length === 0 && (
-          <p style={{ fontSize: 13, color: 'var(--text-secondary)', fontStyle: 'italic' }}>
-            No vault folders configured yet.
-          </p>
+          <p className="text-[13px] text-text-secondary italic">No vault folders configured yet.</p>
         )}
       </div>
 
       <button
+        type="button"
         onClick={handleAdd}
-        className="transition-all duration-150"
-        style={{
-          padding: '10px 20px',
-          fontSize: 13,
-          fontWeight: 600,
-          color: '#fff',
-          background: 'var(--accent)',
-          borderRadius: 8,
-          border: 'none',
-          cursor: 'pointer',
+        className="transition-all duration-150 text-[13px] font-semibold text-white bg-accent rounded-lg border-none cursor-pointer hover:-translate-y-px"
+        style={{ padding: '10px 20px' }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.boxShadow = '0 4px 14px var(--accent-glow)'
         }}
-        onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-1px)'; e.currentTarget.style.boxShadow = '0 4px 14px var(--accent-glow)' }}
-        onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = 'none' }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.boxShadow = 'none'
+        }}
       >
         Add Vault Folder
       </button>

@@ -1,9 +1,9 @@
 import { useState } from 'react'
+import { useFileTags } from '@/hooks/useTags'
 import { useFileStore } from '@/stores/fileStore'
 import { useUIStore } from '@/stores/uiStore'
-import { wordCount, readingTime, formatRelativeDate } from '@/utils/format'
+import { formatRelativeDate, readingTime, wordCount } from '@/utils/format'
 import { renderMarkdown } from '@/utils/markdown'
-import { useFileTags } from '@/hooks/useTags'
 import { TagBadge } from '../TagManager/TagBadge'
 import { TagPicker } from '../TagManager/TagPicker'
 
@@ -30,9 +30,13 @@ export function FileInfoBar() {
   const parts = activeTabPath.split('/')
   const breadcrumb = parts.slice(-3, -1).join(' / ')
 
-  const startRename = () => { setEditName(file.name.replace(/\.md$/, '')); setEditing(true) }
+  const startRename = () => {
+    setEditName(file.name.replace(/\.md$/, ''))
+    setEditing(true)
+  }
   const commitRename = () => {
-    if (editName.trim() && editName.trim() !== file.name.replace(/\.md$/, '')) renameFile(activeTabPath, editName.trim())
+    if (editName.trim() && editName.trim() !== file.name.replace(/\.md$/, ''))
+      renameFile(activeTabPath, editName.trim())
     setEditing(false)
   }
 
@@ -54,38 +58,45 @@ export function FileInfoBar() {
   }
 
   return (
-    <div style={{
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      padding: '10px 24px',
-      borderBottom: '1px solid var(--border)',
-      background: 'var(--surface)',
-      flexShrink: 0,
-      gap: 16,
-    }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16, minWidth: 0 }}>
+    <div
+      className="flex items-center justify-between border-b border-border bg-surface shrink-0 gap-4"
+      style={{ padding: '10px 24px' }}
+    >
+      <div className="flex items-center gap-4 min-w-0">
         {editing ? (
-          <input value={editName} onChange={(e) => setEditName(e.target.value)}
+          <input
+            value={editName}
+            onChange={(e) => setEditName(e.target.value)}
             onBlur={commitRename}
-            onKeyDown={(e) => { if (e.key === 'Enter') commitRename(); if (e.key === 'Escape') setEditing(false) }}
-            className="font-display"
-            style={{ fontSize: 15, fontWeight: 600, background: 'transparent', border: 'none', borderBottom: '2px solid var(--accent)', outline: 'none', color: 'var(--text-primary)' }}
-            autoFocus />
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') commitRename()
+              if (e.key === 'Escape') setEditing(false)
+            }}
+            className="font-display text-[15px] font-semibold bg-transparent border-none border-b-2 border-b-accent outline-none text-text-primary"
+          />
         ) : (
-          <h1 className="font-display"
-            style={{ fontSize: 15, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', cursor: 'pointer', color: 'var(--text-primary)' }}
-            onDoubleClick={startRename} title="Double-click to rename">
+          <h1
+            className="font-display text-[15px] font-semibold whitespace-nowrap overflow-hidden text-ellipsis cursor-pointer text-text-primary"
+            onDoubleClick={startRename}
+            title="Double-click to rename"
+          >
             {file.name.replace(/\.md$/, '')}
           </h1>
         )}
-        <span style={{ width: 1, height: 18, background: 'var(--border)', flexShrink: 0 }} />
-        <span style={{ fontSize: 11, fontFamily: '"JetBrains Mono", monospace', color: 'var(--text-secondary)', opacity: 0.6, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{breadcrumb}</span>
-        <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 6 }}>
-          {entryTags.map((tag) => <TagBadge key={tag.id} tag={tag} />)}
-          <button onClick={() => setShowTagPicker(!showTagPicker)}
-            className="transition-colors"
-            style={{ fontSize: 11, fontFamily: '"JetBrains Mono", monospace', color: 'var(--text-secondary)', padding: '3px 8px', borderRadius: 4, border: '1px dashed var(--border)', background: 'none', cursor: 'pointer' }}>
+        <span className="w-px h-[18px] bg-border shrink-0" />
+        <span className="text-[11px] font-mono text-text-secondary opacity-60 whitespace-nowrap overflow-hidden text-ellipsis">
+          {breadcrumb}
+        </span>
+        <div className="relative flex items-center gap-1.5">
+          {entryTags.map((tag) => (
+            <TagBadge key={tag.id} tag={tag} />
+          ))}
+          <button
+            type="button"
+            onClick={() => setShowTagPicker(!showTagPicker)}
+            className="transition-colors text-[11px] font-mono text-text-secondary rounded border border-dashed border-border bg-transparent cursor-pointer"
+            style={{ padding: '3px 8px' }}
+          >
             + Tag
           </button>
           {showTagPicker && activeTabPath && (
@@ -93,38 +104,63 @@ export function FileInfoBar() {
           )}
         </div>
       </div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0, fontFamily: '"JetBrains Mono", monospace' }}>
-        <div style={{ position: 'relative' }}>
-          <button onClick={() => setShowExportMenu(!showExportMenu)}
-            className="transition-colors"
-            style={{ fontSize: 11, padding: '5px 12px', borderRadius: 6, background: 'var(--bg)', color: 'var(--text-secondary)', border: '1px solid var(--border)', cursor: 'pointer' }}>
+      <div className="flex items-center gap-2.5 shrink-0 font-mono">
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => setShowExportMenu(!showExportMenu)}
+            className="transition-colors text-[11px] rounded-md bg-bg text-text-secondary border border-border cursor-pointer"
+            style={{ padding: '5px 12px' }}
+          >
             Export
           </button>
           {showExportMenu && (
-            <div style={{ position: 'absolute', right: 0, top: '100%', marginTop: 4, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, boxShadow: '0 8px 24px rgba(0,0,0,0.3)', padding: '4px 0', minWidth: 140, zIndex: 50 }}>
-              <button onClick={handleExportPDF} style={{ display: 'block', width: '100%', textAlign: 'left', padding: '6px 12px', fontSize: 13, background: 'none', border: 'none', color: 'var(--text-primary)', cursor: 'pointer' }}>Export as PDF</button>
-              <button onClick={handleCopyHTML} style={{ display: 'block', width: '100%', textAlign: 'left', padding: '6px 12px', fontSize: 13, background: 'none', border: 'none', color: 'var(--text-primary)', cursor: 'pointer' }}>Copy as HTML</button>
+            <div
+              className="absolute right-0 top-full bg-surface border border-border rounded-lg z-50"
+              style={{
+                marginTop: 4,
+                boxShadow: '0 8px 24px rgba(0,0,0,0.3)',
+                padding: '4px 0',
+                minWidth: 140,
+              }}
+            >
+              <button
+                type="button"
+                onClick={handleExportPDF}
+                className="block w-full text-left text-[13px] bg-transparent border-none text-text-primary cursor-pointer"
+                style={{ padding: '6px 12px' }}
+              >
+                Export as PDF
+              </button>
+              <button
+                type="button"
+                onClick={handleCopyHTML}
+                className="block w-full text-left text-[13px] bg-transparent border-none text-text-primary cursor-pointer"
+                style={{ padding: '6px 12px' }}
+              >
+                Copy as HTML
+              </button>
             </div>
           )}
         </div>
-        <button onClick={toggleEditMode}
-          className="transition-colors"
-          style={{
-            fontSize: 11,
-            padding: '5px 12px',
-            borderRadius: 6,
-            fontWeight: 600,
-            cursor: 'pointer',
-            border: editMode ? 'none' : '1px solid var(--border)',
-            background: editMode ? 'var(--accent)' : 'var(--bg)',
-            color: editMode ? '#fff' : 'var(--text-secondary)',
-          }}>{editMode ? 'Editing' : 'Reading'}</button>
-        <span style={{ width: 1, height: 18, background: 'var(--border)', margin: '0 4px' }} />
-        <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{words.toLocaleString()} words</span>
-        <span style={{ fontSize: 11, color: 'var(--border)' }}>&middot;</span>
-        <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{time}</span>
-        <span style={{ fontSize: 11, color: 'var(--border)' }}>&middot;</span>
-        <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{formatRelativeDate(file.modified)}</span>
+        <button
+          type="button"
+          onClick={toggleEditMode}
+          className={`transition-colors text-[11px] rounded-md font-semibold cursor-pointer ${
+            editMode
+              ? 'border-none bg-accent text-white'
+              : 'border border-border bg-bg text-text-secondary'
+          }`}
+          style={{ padding: '5px 12px' }}
+        >
+          {editMode ? 'Editing' : 'Reading'}
+        </button>
+        <span className="w-px h-[18px] bg-border mx-1" />
+        <span className="text-[11px] text-text-secondary">{words.toLocaleString()} words</span>
+        <span className="text-[11px] text-border">&middot;</span>
+        <span className="text-[11px] text-text-secondary">{time}</span>
+        <span className="text-[11px] text-border">&middot;</span>
+        <span className="text-[11px] text-text-secondary">{formatRelativeDate(file.modified)}</span>
       </div>
     </div>
   )

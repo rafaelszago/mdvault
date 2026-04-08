@@ -9,10 +9,7 @@ export function TabBar() {
   const files = useFileStore((s) => s.files)
   if (openTabs.length === 0) return null
   return (
-    <div
-      className="flex items-center overflow-x-auto shrink-0"
-      style={{ background: 'var(--surface)', borderBottom: '1px solid var(--border)' }}
-    >
+    <div className="flex items-center overflow-x-auto shrink-0 bg-surface border-b border-border">
       {openTabs.map((tab) => {
         const file = files.get(tab.path)
         return (
@@ -21,7 +18,10 @@ export function TabBar() {
             name={file?.name ?? tab.path.split('/').pop() ?? ''}
             isActive={tab.path === activeTabPath}
             onClick={() => switchTab(tab.path)}
-            onClose={(e) => { e.stopPropagation(); closeTab(tab.path) }}
+            onClose={(e) => {
+              e.stopPropagation()
+              closeTab(tab.path)
+            }}
           />
         )
       })}

@@ -1,6 +1,8 @@
 import { renderMarkdown } from '@/utils/markdown'
 
-interface Props { content: string }
+interface Props {
+  content: string
+}
 
 export function MarkdownViewer({ content }: Props) {
   const html = renderMarkdown(content)

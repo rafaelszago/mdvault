@@ -1,18 +1,34 @@
-import { app, BrowserWindow, ipcMain, dialog, clipboard } from 'electron'
-import path from 'path'
-import { fileURLToPath } from 'url'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { app, BrowserWindow, clipboard, dialog, ipcMain } from 'electron'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
+
 import {
-  scanVault, readFile, writeFile, renameFile, createFile,
-  copyFileToVault, trashFile, showItemInFolder,
-  watchVault, unwatchVault, setFileEventCallback,
-  createFolder, moveItem,
+  copyFileToVault,
+  createFile,
+  createFolder,
+  moveItem,
+  readFile,
+  renameFile,
+  scanVault,
+  setFileEventCallback,
+  showItemInFolder,
+  trashFile,
+  unwatchVault,
+  watchVault,
+  writeFile,
 } from './fileSystem.js'
 import {
-  getSettings, saveSettings, getTags, saveTags,
-  getFavorites, saveFavorites, getRecentlyOpened, saveRecentlyOpened,
+  getFavorites,
+  getRecentlyOpened,
+  getSettings,
+  getTags,
+  saveFavorites,
+  saveRecentlyOpened,
+  saveSettings,
+  saveTags,
 } from './store.js'
 
 let mainWindow: BrowserWindow | null = null
@@ -21,7 +37,7 @@ let quickCaptureWindow: BrowserWindow | null = null
 function assertPathInVault(targetPath: string): void {
   const { vaultPaths } = getSettings()
   const resolved = path.resolve(targetPath)
-  const inVault = vaultPaths.some(vp => {
+  const inVault = vaultPaths.some((vp) => {
     const root = path.resolve(vp)
     return resolved === root || resolved.startsWith(root + path.sep)
   })
@@ -169,11 +185,14 @@ ipcMain.handle('save-recently-opened', (_, paths) => saveRecentlyOpened(paths))
 
 // IPC: Export
 ipcMain.handle('export-pdf', async (_, html: string, outputPath: string) => {
-  const win = new BrowserWindow({ show: false, webPreferences: { nodeIntegration: false, contextIsolation: true } })
+  const win = new BrowserWindow({
+    show: false,
+    webPreferences: { nodeIntegration: false, contextIsolation: true },
+  })
   try {
     await win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`)
     const pdfBuffer = await win.webContents.printToPDF({})
-    const { writeFile: fsWrite } = await import('fs/promises')
+    const { writeFile: fsWrite } = await import('node:fs/promises')
     await fsWrite(outputPath, pdfBuffer)
   } finally {
     win.close()

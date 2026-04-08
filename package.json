@@ -1,7 +1,30 @@
 {
-  "name": "markdown-vault",
+  "name": "mdvault",
   "version": "1.0.3",
   "private": true,
+  "description": "A beautiful, distraction-free desktop app for organizing, writing, and managing your markdown files. Built with Electron, React, and CodeMirror.",
+  "license": "MIT",
+  "author": "Rafael Zago",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rafaelszago/mdvault.git"
+  },
+  "bugs": {
+    "url": "https://github.com/rafaelszago/mdvault/issues"
+  },
+  "homepage": "https://github.com/rafaelszago/mdvault#readme",
+  "keywords": [
+    "electron",
+    "markdown",
+    "notes",
+    "editor",
+    "vault",
+    "codemirror",
+    "react"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "main": "dist-electron/main.js",
   "type": "module",
   "scripts": {
@@ -10,6 +33,11 @@
     "preview": "vite preview",
     "test": "vitest",
     "test:run": "vitest run",
+    "lint": "biome lint .",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "check": "biome check .",
+    "check:fix": "biome check --write .",
     "package": "npm run build && electron-builder"
   },
   "dependencies": {
@@ -31,6 +59,7 @@
     "zustand": "^5.0.12"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.4.10",
     "@semantic-release/changelog": "^6.0.3",
     "@semantic-release/git": "^10.0.1",
     "@tailwindcss/postcss": "^4.2.2",
@@ -45,7 +74,6 @@
     "autoprefixer": "^10.4.27",
     "electron": "^41.1.1",
     "electron-builder": "^26.8.1",
-    "electron-icon-builder": "^2.0.1",
     "esbuild": "^0.27.7",
     "jsdom": "^29.0.1",
     "postcss": "^8.5.8",

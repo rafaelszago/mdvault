@@ -1,9 +1,9 @@
 import { useCallback, useRef } from 'react'
 import { useUIStore } from '@/stores/uiStore'
+import { FileTree } from '../FileTree/FileTree'
 import { QuickAccess } from './QuickAccess'
 import { SidebarNav } from './SidebarNav'
 import { ThemeToggle } from './ThemeToggle'
-import { FileTree } from '../FileTree/FileTree'
 
 export function Sidebar({ width }: { width: number }) {
   const setSidebarWidth = useUIStore((s) => s.setSidebarWidth)
@@ -31,7 +31,7 @@ export function Sidebar({ width }: { width: number }) {
 
   return (
     <div className="relative h-full flex shrink-0" style={{ width }}>
-      <div className="flex-1 flex flex-col overflow-hidden bg-[var(--sidebar-bg)] border-r border-[var(--border)]">
+      <div className="flex-1 flex flex-col overflow-hidden bg-sidebar-bg border-r border-border">
         <SidebarNav />
         <div className="flex-1 overflow-y-auto">
           <QuickAccess />
@@ -40,7 +40,7 @@ export function Sidebar({ width }: { width: number }) {
         <ThemeToggle />
       </div>
       <div
-        className="absolute top-0 right-0 w-1 h-full cursor-col-resize hover:bg-[var(--accent)] transition-colors z-10"
+        className="absolute top-0 right-0 w-1 h-full cursor-col-resize hover:bg-accent transition-colors z-10"
         onMouseDown={onMouseDown}
       />
     </div>

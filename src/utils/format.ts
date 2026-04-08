@@ -1,4 +1,4 @@
-import { formatDistanceToNow, format } from 'date-fns'
+import { format, formatDistanceToNow } from 'date-fns'
 
 export function wordCount(text: string): number {
   const trimmed = text.trim()
@@ -6,10 +6,10 @@ export function wordCount(text: string): number {
   // Strip common markdown syntax tokens that aren't words:
   // headings (#), bold/italic markers (**, __, *, _), inline code (`), links, images
   const stripped = trimmed
-    .replace(/^#+\s*/gm, '')           // headings
+    .replace(/^#+\s*/gm, '') // headings
     .replace(/[*_]{1,3}(\S+)[*_]{1,3}/g, '$1') // bold/italic wrapping non-space content
     .replace(/`[^`]*`/g, (m) => m.slice(1, -1)) // inline code — keep content
-    .replace(/!\[.*?\]\(.*?\)/g, '')    // images
+    .replace(/!\[.*?\]\(.*?\)/g, '') // images
     .replace(/\[([^\]]*)\]\(.*?\)/g, '$1') // links — keep label
   return stripped.trim().split(/\s+/).filter(Boolean).length
 }

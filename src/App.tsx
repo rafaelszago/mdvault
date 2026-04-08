@@ -1,12 +1,12 @@
 import { useEffect } from 'react'
 import { MainLayout } from './components/Layout/MainLayout'
-import { SearchModal } from './components/SearchModal/SearchModal'
 import { QuickCapture } from './components/QuickCapture/QuickCapture'
+import { SearchModal } from './components/SearchModal/SearchModal'
+import { useKeyboard } from './hooks/useKeyboard'
+import { useSearchIndexer } from './hooks/useSearch'
 import { useFileStore } from './stores/fileStore'
 import { useTagStore } from './stores/tagStore'
 import { useUIStore } from './stores/uiStore'
-import { useKeyboard } from './hooks/useKeyboard'
-import { useSearchIndexer } from './hooks/useSearch'
 
 export default function App() {
   const theme = useUIStore((s) => s.theme)
@@ -35,9 +35,7 @@ export default function App() {
       useUIStore.getState().setSidebarWidth(settings.sidebarWidth)
       useTagStore.getState().hydrate(tagData, favorites)
 
-      const treeResults = await Promise.all(
-        settings.vaultPaths.map((p) => window.api.scanVault(p)),
-      )
+      const treeResults = await Promise.all(settings.vaultPaths.map((p) => window.api.scanVault(p)))
       useFileStore.getState().hydrateFromScan(settings.vaultPaths, treeResults, recentlyOpened)
 
       for (const vaultPath of settings.vaultPaths) {

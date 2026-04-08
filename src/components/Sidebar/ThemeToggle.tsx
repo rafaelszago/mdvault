@@ -6,31 +6,23 @@ export function ThemeToggle() {
   const cycle = () => {
     const next = theme === 'light' ? 'dark' : theme === 'dark' ? 'system' : 'light'
     setTheme(next)
-    window.api.getSettings().then((s) => { window.api.saveSettings({ ...s, theme: next }) })
+    window.api.getSettings().then((s) => {
+      window.api.saveSettings({ ...s, theme: next })
+    })
   }
 
   return (
     <button
+      type="button"
       onClick={cycle}
-      className="flex items-center gap-2 w-full transition-all duration-150"
+      className="flex items-center gap-2 w-full transition-all duration-150 font-mono text-text-secondary border-t border-border hover:text-text-primary hover:bg-surface-hover"
       style={{
         padding: '10px 14px',
         fontSize: '11px',
-        fontFamily: '"JetBrains Mono", monospace',
-        color: 'var(--text-secondary)',
-        borderTop: '1px solid var(--border)',
         letterSpacing: '0.05em',
       }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.color = 'var(--text-primary)'
-        e.currentTarget.style.background = 'var(--surface-hover)'
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.color = 'var(--text-secondary)'
-        e.currentTarget.style.background = 'transparent'
-      }}
     >
-      <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--accent)', display: 'inline-block' }} />
+      <span className="inline-block rounded-full bg-accent" style={{ width: 6, height: 6 }} />
       <span>{theme === 'dark' ? 'Dark' : theme === 'light' ? 'Light' : 'System'}</span>
     </button>
   )

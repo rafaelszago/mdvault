@@ -11,27 +11,29 @@ export function SidebarNav() {
   const activeView = useUIStore((s) => s.activeView)
   const setActiveView = useUIStore((s) => s.setActiveView)
   return (
-    <div className="flex shrink-0" style={{ borderBottom: '1px solid var(--border)' }}>
-      {navItems.map(({ view, label }) => (
-        <button
-          key={view}
-          onClick={() => setActiveView(view)}
-          className="no-drag flex-1 transition-all duration-150"
-          style={{
-            padding: '10px 0',
-            fontSize: '10px',
-            fontFamily: '"JetBrains Mono", monospace',
-            fontWeight: 600,
-            letterSpacing: '0.12em',
-            textTransform: 'uppercase' as const,
-            color: activeView === view ? 'var(--accent)' : 'var(--text-secondary)',
-            borderBottom: activeView === view ? '2px solid var(--accent)' : '2px solid transparent',
-            background: activeView === view ? 'var(--accent-glow)' : 'transparent',
-          }}
-        >
-          {label}
-        </button>
-      ))}
+    <div className="flex shrink-0 border-b border-border">
+      {navItems.map(({ view, label }) => {
+        const isActive = activeView === view
+        return (
+          <button
+            type="button"
+            key={view}
+            onClick={() => setActiveView(view)}
+            className={`no-drag flex-1 transition-all duration-150 font-mono font-semibold uppercase border-b-2 ${
+              isActive
+                ? 'text-accent border-accent bg-accent-glow'
+                : 'text-text-secondary border-transparent bg-transparent'
+            }`}
+            style={{
+              padding: '10px 0',
+              fontSize: '10px',
+              letterSpacing: '0.12em',
+            }}
+          >
+            {label}
+          </button>
+        )
+      })}
     </div>
   )
 }

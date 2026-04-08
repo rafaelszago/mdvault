@@ -1,9 +1,15 @@
-import { useEffect, useRef, useCallback } from 'react'
-import { EditorView, keymap, lineNumbers, highlightActiveLine, drawSelection } from '@codemirror/view'
-import { EditorState } from '@codemirror/state'
+import { defaultKeymap, history, historyKeymap } from '@codemirror/commands'
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown'
 import { languages } from '@codemirror/language-data'
-import { defaultKeymap, history, historyKeymap } from '@codemirror/commands'
+import { EditorState } from '@codemirror/state'
+import {
+  drawSelection,
+  EditorView,
+  highlightActiveLine,
+  keymap,
+  lineNumbers,
+} from '@codemirror/view'
+import { useCallback, useEffect, useRef } from 'react'
 import { useFileStore } from '@/stores/fileStore'
 
 interface Props {
@@ -33,10 +39,16 @@ export function Editor({ content, filePath }: Props) {
     const theme = EditorView.theme({
       '&': { height: '100%', fontSize: '14px', fontFamily: '"JetBrains Mono", monospace' },
       '.cm-content': { padding: '1rem 2rem', maxWidth: '780px', margin: '0 auto' },
-      '.cm-gutters': { background: 'var(--sidebar-bg)', border: 'none', color: 'var(--text-secondary)' },
+      '.cm-gutters': {
+        background: 'var(--sidebar-bg)',
+        border: 'none',
+        color: 'var(--text-secondary)',
+      },
       '.cm-activeLine': { backgroundColor: 'var(--sidebar-bg)' },
       '&.cm-focused .cm-cursor': { borderLeftColor: 'var(--accent)' },
-      '&.cm-focused .cm-selectionBackground, .cm-selectionBackground': { backgroundColor: 'rgba(196, 101, 74, 0.2)' },
+      '&.cm-focused .cm-selectionBackground, .cm-selectionBackground': {
+        backgroundColor: 'rgba(196, 101, 74, 0.2)',
+      },
     })
 
     const state = EditorState.create({
@@ -63,7 +75,7 @@ export function Editor({ content, filePath }: Props) {
       if (debounceRef.current) clearTimeout(debounceRef.current)
       view.destroy()
     }
-  }, [filePath]) // Re-create editor when file changes
+  }, [onUpdate, content]) // Re-create editor when file changes
 
   return <div ref={containerRef} className="h-full overflow-y-auto" />
 }

@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 interface Props {
   parentPath: string
@@ -35,7 +35,7 @@ export function InlineFolderInput({ parentPath, depth, onDone, createFolder }: P
       className="flex items-center gap-1.5"
       style={{ paddingLeft: leftPad, paddingTop: 3, paddingBottom: 3, paddingRight: 8 }}
     >
-      <span style={{ fontSize: '8px', color: 'var(--text-secondary)' }}>&#9654;</span>
+      <span className="text-[8px] text-text-secondary">&#9654;</span>
       <input
         ref={inputRef}
         value={name}
@@ -45,16 +45,8 @@ export function InlineFolderInput({ parentPath, depth, onDone, createFolder }: P
           if (e.key === 'Escape') onDone()
         }}
         onBlur={handleConfirm}
-        autoFocus
-        className="text-[13px] font-semibold outline-none"
-        style={{
-          background: 'var(--surface)',
-          color: 'var(--text-primary)',
-          border: '1px solid var(--accent)',
-          borderRadius: 4,
-          padding: '1px 6px',
-          width: '100%',
-        }}
+        className="text-[13px] font-semibold outline-none w-full bg-surface text-text-primary border border-accent rounded"
+        style={{ padding: '1px 6px' }}
       />
     </div>
   )

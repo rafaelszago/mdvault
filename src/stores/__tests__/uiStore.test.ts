@@ -1,8 +1,10 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { useUIStore } from '../uiStore'
 
 describe('uiStore', () => {
-  beforeEach(() => { useUIStore.setState(useUIStore.getInitialState()) })
+  beforeEach(() => {
+    useUIStore.setState(useUIStore.getInitialState())
+  })
 
   it('toggles sidebar visibility', () => {
     expect(useUIStore.getState().sidebarVisible).toBe(true)

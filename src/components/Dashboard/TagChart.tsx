@@ -14,7 +14,7 @@ export function TagChart() {
 
   if (tagCounts.length === 0) {
     return (
-      <p style={{ fontSize: 13, color: 'var(--text-secondary)', fontStyle: 'italic' }}>
+      <p className="text-[13px] text-text-secondary italic">
         No tagged files yet. Tag some files to see usage stats.
       </p>
     )
@@ -24,39 +24,36 @@ export function TagChart() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       {tagCounts.map((t) => (
         <div key={t.name} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <span style={{
-            width: 80,
-            textAlign: 'right',
-            fontSize: 11,
-            fontFamily: '"JetBrains Mono", monospace',
-            fontWeight: 600,
-            color: t.color,
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-          }}>{t.name}</span>
-          <div style={{
-            flex: 1,
-            height: 8,
-            background: 'var(--bg)',
-            borderRadius: 99,
-            overflow: 'hidden',
-          }}>
-            <div style={{
-              height: '100%',
-              borderRadius: 99,
-              width: `${(t.count / maxCount) * 100}%`,
-              backgroundColor: t.color,
-              boxShadow: `0 0 8px ${t.color}40`,
-              transition: 'width 0.3s ease',
-            }} />
+          <span
+            style={{
+              width: 80,
+              textAlign: 'right',
+              fontSize: 11,
+              fontFamily: '"JetBrains Mono", monospace',
+              fontWeight: 600,
+              color: t.color,
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {t.name}
+          </span>
+          <div className="flex-1 bg-bg rounded-full overflow-hidden" style={{ height: 8 }}>
+            <div
+              style={{
+                height: '100%',
+                borderRadius: 99,
+                width: `${(t.count / maxCount) * 100}%`,
+                backgroundColor: t.color,
+                boxShadow: `0 0 8px ${t.color}40`,
+                transition: 'width 0.3s ease',
+              }}
+            />
           </div>
-          <span style={{
-            width: 24,
-            fontSize: 11,
-            fontFamily: '"JetBrains Mono", monospace',
-            color: 'var(--text-secondary)',
-          }}>{t.count}</span>
+          <span className="font-mono text-[11px] text-text-secondary" style={{ width: 24 }}>
+            {t.count}
+          </span>
         </div>
       ))}
     </div>

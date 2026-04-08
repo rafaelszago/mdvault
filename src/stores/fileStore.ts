@@ -25,7 +25,11 @@ interface FileState {
   moveItem: (sourcePath: string, destFolder: string) => Promise<void>
   refreshVaults: () => Promise<void>
   handleFileEvent: (event: FileEvent) => void
-  hydrateFromScan: (vaultPaths: string[], treeResults: FileEntry[][], recentlyOpened: string[]) => void
+  hydrateFromScan: (
+    vaultPaths: string[],
+    treeResults: FileEntry[][],
+    recentlyOpened: string[],
+  ) => void
 }
 
 function addToRecent(list: string[], path: string, max = 10): string[] {
@@ -93,7 +97,11 @@ export const useFileStore = create<FileState>()((set, get) => ({
         }
       }
       flattenTree(tree)
-      return { vaultPaths: [...s.vaultPaths, path], files: newFiles, fileTree: [...s.fileTree, ...tree] }
+      return {
+        vaultPaths: [...s.vaultPaths, path],
+        files: newFiles,
+        fileTree: [...s.fileTree, ...tree],
+      }
     })
   },
 
@@ -162,21 +170,29 @@ export const useFileStore = create<FileState>()((set, get) => ({
 
   renameFile: async (oldPath, newName) => {
     const dir = oldPath.substring(0, oldPath.lastIndexOf('/'))
-    const newPath = `${dir}/${newName.endsWith('.md') ? newName : newName + '.md'}`
+    const newPath = `${dir}/${newName.endsWith('.md') ? newName : `${newName}.md`}`
     await window.api.renameFile(oldPath, newPath)
     set((s) => {
       const newFiles = new Map(s.files)
       const entry = newFiles.get(oldPath)
       if (entry) {
         newFiles.delete(oldPath)
-        newFiles.set(newPath, { ...entry, path: newPath, name: newName.endsWith('.md') ? newName : newName + '.md' })
+        newFiles.set(newPath, {
+          ...entry,
+          path: newPath,
+          name: newName.endsWith('.md') ? newName : `${newName}.md`,
+        })
       }
       const newContents = new Map(s.fileContents)
       const content = newContents.get(oldPath)
-      if (content !== undefined) { newContents.delete(oldPath); newContents.set(newPath, content) }
+      if (content !== undefined) {
+        newContents.delete(oldPath)
+        newContents.set(newPath, content)
+      }
       return {
-        files: newFiles, fileContents: newContents,
-        openTabs: s.openTabs.map((t) => t.path === oldPath ? { ...t, path: newPath } : t),
+        files: newFiles,
+        fileContents: newContents,
+        openTabs: s.openTabs.map((t) => (t.path === oldPath ? { ...t, path: newPath } : t)),
         activeTabPath: s.activeTabPath === oldPath ? newPath : s.activeTabPath,
       }
     })
@@ -196,11 +212,19 @@ export const useFileStore = create<FileState>()((set, get) => ({
   createFile: async (folder, name, content) => {
     const newPath = await window.api.createFile(folder, name, content)
     const entry: FileEntry = {
-      path: newPath, name: name.endsWith('.md') ? name : `${name}.md`,
-      size: content.length, created: Date.now(), modified: Date.now(),
-      preview: content.slice(0, 200), isDirectory: false,
+      path: newPath,
+      name: name.endsWith('.md') ? name : `${name}.md`,
+      size: content.length,
+      created: Date.now(),
+      modified: Date.now(),
+      preview: content.slice(0, 200),
+      isDirectory: false,
     }
-    set((s) => { const newFiles = new Map(s.files); newFiles.set(newPath, entry); return { files: newFiles } })
+    set((s) => {
+      const newFiles = new Map(s.files)
+      newFiles.set(newPath, entry)
+      return { files: newFiles }
+    })
     await get().openFile(newPath)
   },
 
@@ -266,7 +290,9 @@ export const useFileStore = create<FileState>()((set, get) => ({
         return {
           files: newFiles,
           fileTree: insertIntoTree(s.fileTree, parentPath, event.entry),
-          recentlyAdded: event.entry.isDirectory ? s.recentlyAdded : addToRecent(s.recentlyAdded, event.path),
+          recentlyAdded: event.entry.isDirectory
+            ? s.recentlyAdded
+            : addToRecent(s.recentlyAdded, event.path),
         }
       }
       if (event.type === 'changed' && event.entry) {
@@ -277,12 +303,19 @@ export const useFileStore = create<FileState>()((set, get) => ({
       }
       if (event.type === 'removed') {
         newFiles.delete(event.path)
-        const newContents = new Map(s.fileContents); newContents.delete(event.path)
+        const newContents = new Map(s.fileContents)
+        newContents.delete(event.path)
         return {
-          files: newFiles, fileContents: newContents,
+          files: newFiles,
+          fileContents: newContents,
           fileTree: removeFromTree(s.fileTree, event.path),
           openTabs: s.openTabs.filter((t) => t.path !== event.path),
-          activeTabPath: s.activeTabPath === event.path ? (s.openTabs.length > 1 ? s.openTabs.find((t) => t.path !== event.path)?.path ?? null : null) : s.activeTabPath,
+          activeTabPath:
+            s.activeTabPath === event.path
+              ? s.openTabs.length > 1
+                ? (s.openTabs.find((t) => t.path !== event.path)?.path ?? null)
+                : null
+              : s.activeTabPath,
         }
       }
       return s
@@ -297,7 +330,10 @@ export const useFileStore = create<FileState>()((set, get) => ({
       fileTree.push(...trees)
       const flatten = (entries: FileEntry[]) => {
         for (const entry of entries) {
-          if (!entry.isDirectory) { files.set(entry.path, entry); recentlyAdded.push(entry.path) }
+          if (!entry.isDirectory) {
+            files.set(entry.path, entry)
+            recentlyAdded.push(entry.path)
+          }
           if (entry.children) flatten(entry.children)
         }
       }
@@ -305,6 +341,12 @@ export const useFileStore = create<FileState>()((set, get) => ({
     }
     recentlyAdded.sort((a, b) => (files.get(b)?.created ?? 0) - (files.get(a)?.created ?? 0))
     const uniqueVaultPaths = [...new Set(vaultPaths)]
-    set({ vaultPaths: uniqueVaultPaths, files, fileTree, recentlyOpened: recentlyOpened.filter((p) => files.has(p)), recentlyAdded: recentlyAdded.slice(0, 10) })
+    set({
+      vaultPaths: uniqueVaultPaths,
+      files,
+      fileTree,
+      recentlyOpened: recentlyOpened.filter((p) => files.has(p)),
+      recentlyAdded: recentlyAdded.slice(0, 10),
+    })
   },
 }))

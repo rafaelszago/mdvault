@@ -6,74 +6,52 @@ export function AppearanceSettings() {
 
   const handleThemeChange = (t: 'light' | 'dark' | 'system') => {
     setTheme(t)
-    window.api.getSettings().then((s) => { window.api.saveSettings({ ...s, theme: t }) })
+    window.api.getSettings().then((s) => {
+      window.api.saveSettings({ ...s, theme: t })
+    })
   }
 
   return (
     <div>
-      <h3 style={{
-        fontSize: 11,
-        fontFamily: '"JetBrains Mono", monospace',
-        fontWeight: 600,
-        letterSpacing: '0.1em',
-        textTransform: 'uppercase',
-        color: 'var(--text-secondary)',
-        marginBottom: 16,
-      }}>Theme</h3>
+      <h3
+        className="text-[11px] font-mono font-semibold uppercase text-text-secondary"
+        style={{ letterSpacing: '0.1em', marginBottom: 16 }}
+      >
+        Theme
+      </h3>
 
-      <div style={{ display: 'flex', gap: 12, marginBottom: 40 }}>
-        {(['light', 'dark', 'system'] as const).map((t) => (
-          <button
-            key={t}
-            onClick={() => handleThemeChange(t)}
-            className="transition-all duration-200"
-            style={{
-              padding: '14px 28px',
-              fontSize: 13,
-              fontWeight: 600,
-              borderRadius: 10,
-              border: `2px solid ${theme === t ? 'var(--accent)' : 'var(--border)'}`,
-              background: theme === t ? 'var(--accent)' : 'var(--surface)',
-              color: theme === t ? '#fff' : 'var(--text-secondary)',
-              cursor: 'pointer',
-              boxShadow: theme === t ? '0 4px 14px var(--accent-glow)' : 'none',
-            }}
-            onMouseEnter={(e) => {
-              if (theme !== t) {
-                e.currentTarget.style.borderColor = 'var(--accent)'
-                e.currentTarget.style.color = 'var(--text-primary)'
-                e.currentTarget.style.transform = 'translateY(-1px)'
-              }
-            }}
-            onMouseLeave={(e) => {
-              if (theme !== t) {
-                e.currentTarget.style.borderColor = 'var(--border)'
-                e.currentTarget.style.color = 'var(--text-secondary)'
-                e.currentTarget.style.transform = 'translateY(0)'
-              }
-            }}
-          >
-            {t.charAt(0).toUpperCase() + t.slice(1)}
-          </button>
-        ))}
+      <div className="flex gap-3" style={{ marginBottom: 40 }}>
+        {(['light', 'dark', 'system'] as const).map((t) => {
+          const isActive = theme === t
+          return (
+            <button
+              type="button"
+              key={t}
+              onClick={() => handleThemeChange(t)}
+              className={`transition-all duration-200 text-[13px] font-semibold rounded-[10px] border-2 cursor-pointer ${
+                isActive
+                  ? 'border-accent bg-accent text-white'
+                  : 'border-border bg-surface text-text-secondary hover:border-accent hover:text-text-primary hover:-translate-y-px'
+              }`}
+              style={{
+                padding: '14px 28px',
+                boxShadow: isActive ? '0 4px 14px var(--accent-glow)' : 'none',
+              }}
+            >
+              {t.charAt(0).toUpperCase() + t.slice(1)}
+            </button>
+          )
+        })}
       </div>
 
-      <h3 style={{
-        fontSize: 11,
-        fontFamily: '"JetBrains Mono", monospace',
-        fontWeight: 600,
-        letterSpacing: '0.1em',
-        textTransform: 'uppercase',
-        color: 'var(--text-secondary)',
-        marginBottom: 16,
-      }}>Keyboard Shortcuts</h3>
+      <h3
+        className="text-[11px] font-mono font-semibold uppercase text-text-secondary"
+        style={{ letterSpacing: '0.1em', marginBottom: 16 }}
+      >
+        Keyboard Shortcuts
+      </h3>
 
-      <div style={{
-        background: 'var(--surface)',
-        border: '1px solid var(--border)',
-        borderRadius: 12,
-        overflow: 'hidden',
-      }}>
+      <div className="bg-surface border border-border rounded-xl overflow-hidden">
         {[
           ['Cmd+K', 'Global search'],
           ['Cmd+N', 'Quick capture'],
@@ -86,25 +64,16 @@ export function AppearanceSettings() {
         ].map(([key, action], i, arr) => (
           <div
             key={key}
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              padding: '12px 16px',
-              borderBottom: i < arr.length - 1 ? '1px solid var(--border)' : 'none',
-            }}
+            className={`flex justify-between items-center ${i < arr.length - 1 ? 'border-b border-border' : ''}`}
+            style={{ padding: '12px 16px' }}
           >
-            <span style={{ fontSize: 13, color: 'var(--text-primary)' }}>{action}</span>
-            <kbd style={{
-              padding: '3px 10px',
-              fontSize: 11,
-              fontFamily: '"JetBrains Mono", monospace',
-              fontWeight: 500,
-              color: 'var(--text-secondary)',
-              background: 'var(--bg)',
-              border: '1px solid var(--border)',
-              borderRadius: 6,
-            }}>{key}</kbd>
+            <span className="text-[13px] text-text-primary">{action}</span>
+            <kbd
+              className="text-[11px] font-mono font-medium text-text-secondary bg-bg border border-border rounded-md"
+              style={{ padding: '3px 10px' }}
+            >
+              {key}
+            </kbd>
           </div>
         ))}
       </div>

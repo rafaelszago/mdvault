@@ -1,5 +1,5 @@
+import { addDays, format, isAfter, startOfWeek, subWeeks } from 'date-fns'
 import { useFileStore } from '@/stores/fileStore'
-import { startOfWeek, addDays, format, subWeeks, isAfter } from 'date-fns'
 
 export function Heatmap() {
   const files = useFileStore((s) => s.files)
@@ -22,7 +22,12 @@ export function Heatmap() {
       const date = addDays(startDate, w * 7 + d)
       if (isAfter(date, today)) continue
       const key = format(date, 'yyyy-MM-dd')
-      cells.push({ x: w * (cellSize + gap), y: d * (cellSize + gap), date: key, count: dateCounts.get(key) ?? 0 })
+      cells.push({
+        x: w * (cellSize + gap),
+        y: d * (cellSize + gap),
+        date: key,
+        count: dateCounts.get(key) ?? 0,
+      })
     }
   }
 

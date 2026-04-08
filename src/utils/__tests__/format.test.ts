@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest'
-import { wordCount, readingTime, formatFileSize, formatRelativeDate } from '../format'
+import { describe, expect, it } from 'vitest'
+import { formatFileSize, formatRelativeDate, readingTime, wordCount } from '../format'
 
 describe('wordCount', () => {
   it('counts words in plain text', () => {
@@ -23,9 +23,15 @@ describe('readingTime', () => {
 })
 
 describe('formatFileSize', () => {
-  it('formats bytes', () => { expect(formatFileSize(500)).toBe('500 B') })
-  it('formats kilobytes', () => { expect(formatFileSize(1536)).toBe('1.5 KB') })
-  it('formats megabytes', () => { expect(formatFileSize(2621440)).toBe('2.5 MB') })
+  it('formats bytes', () => {
+    expect(formatFileSize(500)).toBe('500 B')
+  })
+  it('formats kilobytes', () => {
+    expect(formatFileSize(1536)).toBe('1.5 KB')
+  })
+  it('formats megabytes', () => {
+    expect(formatFileSize(2621440)).toBe('2.5 MB')
+  })
 })
 
 describe('formatRelativeDate', () => {

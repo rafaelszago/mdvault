@@ -1,10 +1,10 @@
-import { useState, type DragEvent } from 'react'
+import { type DragEvent, useState } from 'react'
 import { useFileStore } from '@/stores/fileStore'
 import { useTagStore } from '@/stores/tagStore'
-import { ContextMenu } from './ContextMenu'
-import { InlineFolderInput } from './InlineFolderInput'
-import { InlineFileInput } from './InlineFileInput'
 import type { FileEntry } from '@/types'
+import { ContextMenu } from './ContextMenu'
+import { InlineFileInput } from './InlineFileInput'
+import { InlineFolderInput } from './InlineFolderInput'
 
 interface Props {
   entry: FileEntry
@@ -12,7 +12,7 @@ interface Props {
 }
 
 function isDescendant(parentPath: string, childPath: string): boolean {
-  return childPath.startsWith(parentPath + '/')
+  return childPath.startsWith(`${parentPath}/`)
 }
 
 export function FileTreeNode({ entry, depth }: Props) {
@@ -105,28 +105,32 @@ export function FileTreeNode({ entry, depth }: Props) {
         onDrop={handleDrop}
       >
         <button
+          type="button"
           onClick={() => setExpanded(!expanded)}
-          onContextMenu={(e) => { e.preventDefault(); setContextMenu({ x: e.clientX, y: e.clientY }) }}
+          onContextMenu={(e) => {
+            e.preventDefault()
+            setContextMenu({ x: e.clientX, y: e.clientY })
+          }}
           draggable
           onDragStart={handleDragStart}
-          className="w-full flex items-center gap-1.5 text-[13px] transition-all duration-150"
+          className={`w-full flex items-center gap-1.5 text-[13px] transition-all duration-150 text-text-secondary font-semibold border-l-2 ${
+            dragOver
+              ? 'bg-accent-glow border-accent'
+              : 'bg-transparent border-transparent hover:bg-surface-hover'
+          }`}
           style={{
             paddingLeft: leftPad,
             paddingTop: 4,
             paddingBottom: 4,
             paddingRight: 8,
-            color: 'var(--text-secondary)',
-            fontWeight: 600,
-            background: dragOver ? 'var(--accent-glow)' : 'transparent',
-            borderLeft: dragOver ? '2px solid var(--accent)' : '2px solid transparent',
           }}
-          onMouseEnter={(e) => { if (!dragOver) e.currentTarget.style.background = 'var(--surface-hover)' }}
-          onMouseLeave={(e) => { if (!dragOver) e.currentTarget.style.background = dragOver ? 'var(--accent-glow)' : 'transparent' }}
         >
           <span
             className="inline-block transition-transform duration-150"
             style={{ transform: expanded ? 'rotate(90deg)' : 'rotate(0deg)', fontSize: '8px' }}
-          >&#9654;</span>
+          >
+            &#9654;
+          </span>
           <span className="truncate">{entry.name}</span>
         </button>
         {contextMenu && (
@@ -138,7 +142,11 @@ export function FileTreeNode({ entry, depth }: Props) {
               { label: 'New File', onClick: handleNewFile },
               { label: 'New Folder', onClick: handleNewSubfolder },
               { label: 'Reveal in Finder', onClick: () => window.api.showItemInFolder(entry.path) },
-              { label: 'Move to Trash', onClick: () => window.api.trashFile(entry.path), danger: true },
+              {
+                label: 'Move to Trash',
+                onClick: () => window.api.trashFile(entry.path),
+                danger: true,
+              },
             ]}
           />
         )}
@@ -172,32 +180,24 @@ export function FileTreeNode({ entry, depth }: Props) {
   return (
     <>
       <button
+        type="button"
         onClick={() => openFile(entry.path)}
-        onContextMenu={(e) => { e.preventDefault(); setContextMenu({ x: e.clientX, y: e.clientY }) }}
+        onContextMenu={(e) => {
+          e.preventDefault()
+          setContextMenu({ x: e.clientX, y: e.clientY })
+        }}
         draggable
         onDragStart={handleDragStart}
-        className="w-full flex items-center gap-1.5 text-[13px] transition-all duration-150"
+        className={`w-full flex items-center gap-1.5 text-[13px] transition-all duration-150 border-l-[3px] ${
+          isActive
+            ? 'text-text-primary bg-accent-glow border-accent font-medium'
+            : 'text-text-secondary bg-transparent border-transparent hover:bg-surface-hover hover:text-text-primary'
+        }`}
         style={{
           paddingLeft: isActive ? leftPad - 3 : leftPad,
           paddingTop: 5,
           paddingBottom: 5,
           paddingRight: 10,
-          color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
-          background: isActive ? 'var(--accent-glow)' : 'transparent',
-          borderLeft: isActive ? '3px solid var(--accent)' : '3px solid transparent',
-          fontWeight: isActive ? 500 : 400,
-        }}
-        onMouseEnter={(e) => {
-          if (!isActive) {
-            e.currentTarget.style.background = 'var(--surface-hover)'
-            e.currentTarget.style.color = 'var(--text-primary)'
-          }
-        }}
-        onMouseLeave={(e) => {
-          if (!isActive) {
-            e.currentTarget.style.background = 'transparent'
-            e.currentTarget.style.color = 'var(--text-secondary)'
-          }
         }}
         title={entry.preview}
       >
@@ -208,7 +208,12 @@ export function FileTreeNode({ entry, depth }: Props) {
               <span
                 key={tag.id}
                 className="rounded-full"
-                style={{ width: 7, height: 7, backgroundColor: tag.color, boxShadow: `0 0 4px ${tag.color}40` }}
+                style={{
+                  width: 7,
+                  height: 7,
+                  backgroundColor: tag.color,
+                  boxShadow: `0 0 4px ${tag.color}40`,
+                }}
               />
             ))}
           </span>
@@ -221,9 +226,16 @@ export function FileTreeNode({ entry, depth }: Props) {
           onClose={() => setContextMenu(null)}
           items={[
             { label: 'Open', onClick: () => openFile(entry.path) },
-            { label: favorites.has(entry.path) ? 'Unfavorite' : 'Favorite', onClick: () => toggleFavorite(entry.path) },
+            {
+              label: favorites.has(entry.path) ? 'Unfavorite' : 'Favorite',
+              onClick: () => toggleFavorite(entry.path),
+            },
             { label: 'Reveal in Finder', onClick: () => window.api.showItemInFolder(entry.path) },
-            { label: 'Move to Trash', onClick: () => window.api.trashFile(entry.path), danger: true },
+            {
+              label: 'Move to Trash',
+              onClick: () => window.api.trashFile(entry.path),
+              danger: true,
+            },
           ]}
         />
       )}

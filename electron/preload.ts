@@ -5,12 +5,16 @@ contextBridge.exposeInMainWorld('api', {
   scanVault: (path: string) => ipcRenderer.invoke('scan-vault', path),
   readFile: (path: string) => ipcRenderer.invoke('read-file', path),
   writeFile: (path: string, content: string) => ipcRenderer.invoke('write-file', path, content),
-  renameFile: (oldPath: string, newPath: string) => ipcRenderer.invoke('rename-file', oldPath, newPath),
-  createFile: (folder: string, name: string, content: string) => ipcRenderer.invoke('create-file', folder, name, content),
-  copyFileToVault: (source: string, dest: string) => ipcRenderer.invoke('copy-file-to-vault', source, dest),
+  renameFile: (oldPath: string, newPath: string) =>
+    ipcRenderer.invoke('rename-file', oldPath, newPath),
+  createFile: (folder: string, name: string, content: string) =>
+    ipcRenderer.invoke('create-file', folder, name, content),
+  copyFileToVault: (source: string, dest: string) =>
+    ipcRenderer.invoke('copy-file-to-vault', source, dest),
   trashFile: (path: string) => ipcRenderer.invoke('trash-file', path),
   createFolder: (folderPath: string) => ipcRenderer.invoke('create-folder', folderPath),
-  moveItem: (sourcePath: string, destFolder: string) => ipcRenderer.invoke('move-item', sourcePath, destFolder),
+  moveItem: (sourcePath: string, destFolder: string) =>
+    ipcRenderer.invoke('move-item', sourcePath, destFolder),
 
   // Dialogs
   selectFolder: () => ipcRenderer.invoke('select-folder'),
@@ -36,7 +40,8 @@ contextBridge.exposeInMainWorld('api', {
   saveRecentlyOpened: (paths: string[]) => ipcRenderer.invoke('save-recently-opened', paths),
 
   // Export
-  exportPDF: (html: string, outputPath: string) => ipcRenderer.invoke('export-pdf', html, outputPath),
+  exportPDF: (html: string, outputPath: string) =>
+    ipcRenderer.invoke('export-pdf', html, outputPath),
 
   // Clipboard
   readClipboard: () => ipcRenderer.invoke('read-clipboard'),

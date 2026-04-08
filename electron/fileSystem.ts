@@ -1,7 +1,7 @@
-import { promises as fs } from 'fs'
-import path from 'path'
+import { promises as fs } from 'node:fs'
+import path from 'node:path'
+import { type FSWatcher, watch } from 'chokidar'
 import { shell } from 'electron'
-import { watch, type FSWatcher } from 'chokidar'
 import type { FileEntry, FileEvent } from '../src/types/index.js'
 
 const watchers = new Map<string, FSWatcher>()
@@ -122,7 +122,7 @@ export function watchVault(vaultPath: string): void {
   if (watchers.has(vaultPath)) return
 
   const watcher = watch(vaultPath, {
-    ignored: /(^|[\/\\])\./,
+    ignored: /(^|[/\\])\./,
     persistent: true,
     ignoreInitial: true,
     awaitWriteFinish: { stabilityThreshold: 300 },
@@ -133,7 +133,9 @@ export function watchVault(vaultPath: string): void {
     try {
       const entry = await buildFileEntry(filePath)
       fileEventCallback?.({ type: 'added', path: filePath, entry })
-    } catch { /* file may have been removed already */ }
+    } catch {
+      /* file may have been removed already */
+    }
   })
 
   watcher.on('addDir', async (dirPath) => {
@@ -142,7 +144,9 @@ export function watchVault(vaultPath: string): void {
       const entry = await buildFileEntry(dirPath)
       entry.children = []
       fileEventCallback?.({ type: 'added', path: dirPath, entry })
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
   })
 
   watcher.on('change', async (filePath) => {
@@ -150,7 +154,9 @@ export function watchVault(vaultPath: string): void {
     try {
       const entry = await buildFileEntry(filePath)
       fileEventCallback?.({ type: 'changed', path: filePath, entry })
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
   })
 
   watcher.on('unlink', (filePath) => {

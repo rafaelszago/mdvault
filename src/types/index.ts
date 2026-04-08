@@ -2,9 +2,9 @@ export interface FileEntry {
   path: string
   name: string
   size: number
-  created: number      // timestamp ms
-  modified: number     // timestamp ms
-  preview: string      // first 200 chars
+  created: number // timestamp ms
+  modified: number // timestamp ms
+  preview: string // first 200 chars
   isDirectory: boolean
   children?: FileEntry[]
 }

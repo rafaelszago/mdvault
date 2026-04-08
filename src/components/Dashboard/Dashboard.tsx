@@ -1,9 +1,9 @@
+import { isThisMonth, isThisWeek } from 'date-fns'
 import { useFileStore } from '@/stores/fileStore'
-import { isThisWeek, isThisMonth } from 'date-fns'
 import { formatFileSize, wordCount } from '@/utils/format'
+import { Heatmap } from './Heatmap'
 import { StatCard } from './StatCard'
 import { TagChart } from './TagChart'
-import { Heatmap } from './Heatmap'
 
 export function Dashboard() {
   const files = useFileStore((s) => s.files)
@@ -24,14 +24,25 @@ export function Dashboard() {
 
   return (
     <div style={{ padding: '40px 48px', maxWidth: 900, margin: '0 auto' }}>
-      <h2 style={{
-        fontSize: 28,
-        fontWeight: 700,
-        marginBottom: 32,
-        letterSpacing: '-0.02em',
-      }}>Dashboard</h2>
+      <h2
+        style={{
+          fontSize: 28,
+          fontWeight: 700,
+          marginBottom: 32,
+          letterSpacing: '-0.02em',
+        }}
+      >
+        Dashboard
+      </h2>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20, marginBottom: 40 }}>
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(3, 1fr)',
+          gap: 20,
+          marginBottom: 40,
+        }}
+      >
         <StatCard label="Total Files" value={totalFiles} />
         <StatCard label="This Week" value={thisWeek} />
         <StatCard label="This Month" value={thisMonth} />
@@ -40,41 +51,25 @@ export function Dashboard() {
       </div>
 
       <section style={{ marginBottom: 40 }}>
-        <h3 style={{
-          fontSize: 11,
-          fontFamily: '"JetBrains Mono", monospace',
-          fontWeight: 600,
-          letterSpacing: '0.1em',
-          textTransform: 'uppercase',
-          color: 'var(--text-secondary)',
-          marginBottom: 16,
-        }}>Tag Usage</h3>
-        <div style={{
-          background: 'var(--surface)',
-          border: '1px solid var(--border)',
-          borderRadius: 12,
-          padding: 20,
-        }}>
+        <h3
+          className="text-[11px] font-mono font-semibold uppercase text-text-secondary"
+          style={{ letterSpacing: '0.1em', marginBottom: 16 }}
+        >
+          Tag Usage
+        </h3>
+        <div className="bg-surface border border-border rounded-xl" style={{ padding: 20 }}>
           <TagChart />
         </div>
       </section>
 
       <section>
-        <h3 style={{
-          fontSize: 11,
-          fontFamily: '"JetBrains Mono", monospace',
-          fontWeight: 600,
-          letterSpacing: '0.1em',
-          textTransform: 'uppercase',
-          color: 'var(--text-secondary)',
-          marginBottom: 16,
-        }}>Activity</h3>
-        <div style={{
-          background: 'var(--surface)',
-          border: '1px solid var(--border)',
-          borderRadius: 12,
-          padding: 20,
-        }}>
+        <h3
+          className="text-[11px] font-mono font-semibold uppercase text-text-secondary"
+          style={{ letterSpacing: '0.1em', marginBottom: 16 }}
+        >
+          Activity
+        </h3>
+        <div className="bg-surface border border-border rounded-xl" style={{ padding: 20 }}>
           <Heatmap />
         </div>
       </section>
